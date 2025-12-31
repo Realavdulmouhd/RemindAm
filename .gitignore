@@ -1,0 +1,14 @@
+# Never commit real data, keys or secrets.
+*.jks
+*.keystore
+key.properties
+*.p12
+*.mobileprovision
+*.cer
+.env
+.env.*
+*.db
+*.sqlite
+exports/
+backups/
+.DS_Store

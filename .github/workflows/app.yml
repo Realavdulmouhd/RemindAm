@@ -1,0 +1,109 @@
+name: App
+
+# Runs for any change to the Flutter app or to this workflow. Shared Dart
+# code, pubspec files and both platform folders all live under app/, so a
+# change to shared configuration cannot skip a platform build.
+# Documentation-only changes do not start these jobs.
+on:
+  push:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  pull_request:
+    paths:
+      - "app/**"
+      - ".github/workflows/app.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  FLUTTER_VERSION: "3.50.1"
+
+defaults:
+  run:
+    working-directory: app
+
+jobs:
+  checks:
+    name: Format, analyze, test
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      - run: dart format --output=none --set-exit-if-changed lib test
+      - run: flutter analyze --fatal-infos
+      - run: flutter test
+
+  android:
+    name: Android debug APK
+    needs: checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: gradle
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      # Debug builds are signed with a throwaway debug key. They are for the
+      # developer's own phone only and are never handed to shops.
+      - run: flutter build apk --debug --build-number=${{ github.run_number }}
+      - name: Report APK size
+        run: |
+          ls -l build/app/outputs/flutter-apk/app-debug.apk
+          echo "APK bytes: $(stat -c%s build/app/outputs/flutter-apk/app-debug.apk)" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: remindam-debug-apk-${{ github.run_number }}
+          path: app/build/app/outputs/flutter-apk/app-debug.apk
+          retention-days: 3
+          if-no-files-found: error
+
+  ios:
+    name: iOS simulator and unsigned device compile
+    needs: checks
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          channel: stable
+          flutter-version: ${{ env.FLUTTER_VERSION }}
+          cache: true
+      - run: flutter --disable-analytics
+      - run: flutter pub get --enforce-lockfile
+      - name: Xcode in use
+        run: xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      # Proves the app and its plugins compile for the simulator.
+      - run: flutter build ios --simulator --debug --build-number=${{ github.run_number }}
+      # Proves a device (arm64) release compile. Unsigned: it cannot be
+      # installed on an iPhone. Installing needs Apple signing.
+      - run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
