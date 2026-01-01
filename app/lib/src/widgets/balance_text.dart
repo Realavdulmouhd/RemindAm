@@ -6,9 +6,15 @@ import '../money/kobo.dart';
 /// A balance always carries words as well as color:
 /// "owes", "settled", or "has credit".
 class BalanceLabel extends StatelessWidget {
-  const BalanceLabel(this.kobo, {super.key, this.large = false});
+  const BalanceLabel(
+    this.kobo, {
+    super.key,
+    this.large = false,
+    this.alignStart = false,
+  });
   final int kobo;
   final bool large;
+  final bool alignStart;
 
   @override
   Widget build(BuildContext context) {
@@ -24,7 +30,9 @@ class BalanceLabel extends StatelessWidget {
       label: kobo == 0 ? 'Settled' : '$word $amount',
       excludeSemantics: true,
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.end,
+        crossAxisAlignment: alignStart
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.end,
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(

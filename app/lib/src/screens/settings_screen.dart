@@ -1,33 +1,27 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
-import '../platform/storage_check.dart';
+import '../design/tokens.dart';
+import '../providers.dart';
 import '../shell/nav_bar.dart';
+import 'shop_form_sheet.dart';
 
-class SettingsScreen extends StatefulWidget {
-  const SettingsScreen({
-    super.key,
-    required this.navStyle,
-    this.runChecks = true,
-  });
+class SettingsScreen extends ConsumerStatefulWidget {
+  const SettingsScreen({super.key, required this.navStyle});
   final NavStyle navStyle;
 
-  /// Off in widget tests, where platform plugins are not available.
-  final bool runChecks;
-
   @override
-  State<SettingsScreen> createState() => _SettingsScreenState();
+  ConsumerState<SettingsScreen> createState() => _SettingsScreenState();
 }
 
-class _SettingsScreenState extends State<SettingsScreen> {
+class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   String _version = '…';
-  String _storage = '…';
 
   @override
   void initState() {
     super.initState();
-    if (!widget.runChecks) return;
     PackageInfo.fromPlatform().then(
       (p) => mounted
           ? setState(
@@ -38,16 +32,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
       onError: (Object e) =>
           mounted ? setState(() => _version = 'Unknown') : null,
     );
-    runStorageCheck().then(
-      (r) => mounted ? setState(() => _storage = r) : null,
-      onError: (Object e) => mounted
-          ? setState(() => _storage = 'Failed: ${e.runtimeType}')
-          : null,
-    );
   }
 
   @override
   Widget build(BuildContext context) {
+    final c = LedgerColors.of(context);
+    final shop = ref.watch(shopProvider).value;
+    final pending = ref.watch(pendingCountProvider).value ?? 0;
     return Scaffold(
       appBar: AppBar(
         title: const Text('Settings'),
@@ -55,19 +46,34 @@ class _SettingsScreenState extends State<SettingsScreen> {
       ),
       body: ListView(
         children: [
-          const ListTile(
-            title: Text('Shop, account, backup and export'),
-            subtitle: Text('Arrive in later milestones'),
+          ListTile(
+            title: const Text('Shop'),
+            subtitle: Text(
+              [shop?.name, shop?.phone].whereType<String>().join(' · '),
+            ),
+            trailing: const Icon(Icons.edit_outlined),
+            onTap: shop == null ? null : () => showShopForm(context, shop),
+          ),
+          const Divider(),
+          ListTile(
+            title: const Text('Where your records are'),
+            subtitle: Text(
+              'Saved on this phone only. Cloud sync and backup are not built yet. '
+              '$pending change${pending == 1 ? '' : 's'} will upload once sync exists.',
+            ),
+          ),
+          ListTile(
+            title: const Text('Owner account, backup, export'),
+            subtitle: Text(
+              'Not available yet',
+              style: TextStyle(color: c.inkMuted),
+            ),
           ),
           const Divider(),
           ListTile(title: const Text('App version'), subtitle: Text(_version)),
           ListTile(
             title: const Text('Platform'),
             subtitle: Text(defaultTargetPlatform.name),
-          ),
-          ListTile(
-            title: const Text('Storage check'),
-            subtitle: Text(_storage),
           ),
           ListTile(
             title: const Text('Navigation style'),

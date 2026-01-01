@@ -52,7 +52,7 @@ Never paste an Apple password, a .p12 certificate, a private key or recovery cod
 
 ## Git commit signing
 
-The developer's SSH signing key stays on the developer's machine. It is not copied to CI or to the assistant's container. The assistant's container signs commits with its own key under its own identity, which is different from the developer's. See `HANDOFF.md` for the current arrangement.
+The maintainer's SSH signing key stays on the maintainer's Windows laptop. It is never copied to CI or to an assistant's container. Assistants do not commit: they hand over a patch, and the maintainer applies it and signs the commit locally. Applying and signing needs only Git, not Flutter.
 
 These four kinds of keys are unrelated: Git SSH signing key, Android app-signing key, Android upload key, Apple certificates with provisioning profiles.
 

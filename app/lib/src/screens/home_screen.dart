@@ -1,40 +1,43 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
-import '../dev/fixtures.dart';
+import '../ledger/models.dart';
 import '../money/kobo.dart';
-import '../widgets/balance_text.dart';
+import '../providers.dart';
+import '../widgets/customer_row.dart';
+import '../widgets/status_chip.dart';
+import 'customer_form_sheet.dart';
 import 'customer_screen.dart';
 
-class HomeScreen extends StatefulWidget {
+class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
 
   @override
-  State<HomeScreen> createState() => _HomeScreenState();
+  ConsumerState<HomeScreen> createState() => _HomeScreenState();
 }
 
-class _HomeScreenState extends State<HomeScreen> {
+class _HomeScreenState extends ConsumerState<HomeScreen> {
   String _query = '';
+
+  Future<void> _addCustomer() async {
+    final id = await showCustomerForm(context);
+    if (id != null && mounted) {
+      await Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => CustomerScreen(customerId: id)));
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
     final c = LedgerColors.of(context);
-    final sorted = [...fixtureCustomers]
-      ..sort((a, b) {
-        final byBalance = b.balanceKobo.compareTo(a.balanceKobo);
-        return byBalance != 0 ? byBalance : a.name.compareTo(b.name);
-      });
-    final shown = sorted
-        .where((x) => x.name.toLowerCase().contains(_query.toLowerCase()))
-        .toList();
-    final owed = fixtureCustomers.fold<int>(
-      0,
-      (s, x) => x.balanceKobo > 0 ? s + x.balanceKobo : s,
-    );
-    final held = fixtureCustomers.fold<int>(
-      0,
-      (s, x) => x.balanceKobo < 0 ? s - x.balanceKobo : s,
-    );
+    final shop = ref.watch(shopProvider).value;
+    final totals =
+        ref.watch(totalsProvider).value ??
+        const ShopTotals(owedToShopKobo: 0, customerCreditKobo: 0);
+    final all = ref.watch(customersProvider).value ?? const <CustomerSummary>[];
+    final shown = filterCustomers(all, _query);
 
     return Scaffold(
       body: CustomScrollView(
@@ -50,27 +53,30 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
               sliver: SliverList.list(
                 children: [
-                  Row(
+                  Wrap(
+                    spacing: RaSpace.sm,
+                    runSpacing: RaSpace.sm,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    alignment: WrapAlignment.spaceBetween,
                     children: [
-                      Expanded(
-                        child: Text(
-                          fixtureShopName,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
+                      Text(
+                        shop?.name ?? '',
+                        style: Theme.of(context).textTheme.titleMedium,
                       ),
-                      const _SyncChip(),
+                      const LocalStatusChip(),
                     ],
                   ),
-                  const SizedBox(height: RaSpace.xl),
+                  const SizedBox(height: RaSpace.lg),
                   Text(
                     'Total owed to you',
                     style: TextStyle(color: c.inkMuted, fontSize: 14),
                   ),
                   Semantics(
-                    label: 'Total owed to you ${formatKobo(owed)}',
+                    label:
+                        'Total owed to you ${formatKobo(totals.owedToShopKobo)}',
                     excludeSemantics: true,
                     child: Text(
-                      formatKobo(owed),
+                      formatKobo(totals.owedToShopKobo),
                       style: const TextStyle(
                         fontSize: 40,
                         fontWeight: FontWeight.w800,
@@ -79,11 +85,11 @@ class _HomeScreenState extends State<HomeScreen> {
                       ),
                     ),
                   ),
-                  if (held > 0)
+                  if (totals.customerCreditKobo > 0)
                     Padding(
                       padding: const EdgeInsets.only(top: RaSpace.xs),
                       child: Text(
-                        'Customers hold ${formatKobo(held)} credit with you',
+                        'Customers hold ${formatKobo(totals.customerCreditKobo)} credit with you',
                         style: TextStyle(
                           color: c.paid,
                           fontSize: 13,
@@ -91,33 +97,57 @@ class _HomeScreenState extends State<HomeScreen> {
                         ),
                       ),
                     ),
-                  const SizedBox(height: RaSpace.xl),
-                  TextField(
-                    onChanged: (v) => setState(() => _query = v),
-                    textInputAction: TextInputAction.search,
-                    decoration: InputDecoration(
-                      prefixIcon: const Icon(Icons.search),
-                      hintText: 'Search customers',
-                      filled: true,
-                      fillColor: Theme.of(context)
-                          .colorScheme
-                          .surfaceContainerLow,
-                      border: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RaRadius.md),
-                        borderSide: BorderSide(color: c.rule),
+                  const SizedBox(height: RaSpace.lg),
+                  Row(
+                    children: [
+                      Expanded(
+                        child: TextField(
+                          onChanged: (v) => setState(() => _query = v),
+                          textInputAction: TextInputAction.search,
+                          decoration: const InputDecoration(
+                            prefixIcon: Icon(Icons.search),
+                            hintText: 'Search customers',
+                          ),
+                        ),
                       ),
-                      enabledBorder: OutlineInputBorder(
-                        borderRadius: BorderRadius.circular(RaRadius.md),
-                        borderSide: BorderSide(color: c.rule),
+                      const SizedBox(width: RaSpace.sm),
+                      IconButton.filledTonal(
+                        tooltip: 'Add customer',
+                        constraints: const BoxConstraints.tightFor(
+                          width: RaSpace.touch,
+                          height: RaSpace.touch,
+                        ),
+                        onPressed: _addCustomer,
+                        icon: const Icon(Icons.person_add_alt),
                       ),
-                    ),
+                    ],
                   ),
                   const SizedBox(height: RaSpace.sm),
                 ],
               ),
             ),
           ),
-          if (shown.isEmpty)
+          if (all.isEmpty)
+            SliverToBoxAdapter(
+              child: Padding(
+                padding: const EdgeInsets.all(RaSpace.xl),
+                child: Column(
+                  children: [
+                    const Text(
+                      'No customers yet.',
+                      textAlign: TextAlign.center,
+                    ),
+                    const SizedBox(height: RaSpace.md),
+                    FilledButton.icon(
+                      onPressed: _addCustomer,
+                      icon: const Icon(Icons.person_add_alt),
+                      label: const Text('Add your first customer'),
+                    ),
+                  ],
+                ),
+              ),
+            )
+          else if (shown.isEmpty)
             SliverToBoxAdapter(
               child: Padding(
                 padding: const EdgeInsets.all(RaSpace.xl),
@@ -135,65 +165,8 @@ class _HomeScreenState extends State<HomeScreen> {
           ),
           SliverPadding(
             padding: EdgeInsets.only(
-              bottom: MediaQuery.paddingOf(context).bottom,
+              bottom: MediaQuery.paddingOf(context).bottom + RaSpace.listEnd,
             ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class CustomerRow extends StatelessWidget {
-  const CustomerRow(this.customer, {super.key});
-  final FixtureCustomer customer;
-
-  @override
-  Widget build(BuildContext context) {
-    return ListTile(
-      minTileHeight: 64,
-      contentPadding: const EdgeInsets.symmetric(horizontal: RaSpace.lg),
-      title: Text(
-        customer.name,
-        style: const TextStyle(fontWeight: FontWeight.w600),
-      ),
-      subtitle: Text(
-        customer.lastActivity,
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-      ),
-      trailing: BalanceLabel(customer.balanceKobo),
-      onTap: () => Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => CustomerScreen(customer: customer)),
-      ),
-    );
-  }
-}
-
-/// Honest status for the prototype: nothing here is stored or synced yet.
-class _SyncChip extends StatelessWidget {
-  const _SyncChip();
-
-  @override
-  Widget build(BuildContext context) {
-    final c = LedgerColors.of(context);
-    return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: RaSpace.sm,
-        vertical: RaSpace.xs,
-      ),
-      decoration: BoxDecoration(
-        border: Border.all(color: c.rule),
-        borderRadius: BorderRadius.circular(RaRadius.pill),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(Icons.science_outlined, size: 14, color: c.inkMuted),
-          const SizedBox(width: 4),
-          Text(
-            'Demo data · not saved',
-            style: TextStyle(fontSize: 12, color: c.inkMuted),
           ),
         ],
       ),

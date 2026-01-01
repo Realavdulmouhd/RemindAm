@@ -4,7 +4,9 @@ A simple credit book for Nigerian shop owners, for Android and iPhone.
 
 Record what customers owe, record what they pay, remind them politely through WhatsApp, and keep a recoverable copy of the book.
 
-**Status:** Milestone 0 (development environment proof). Not ready for real shop records.
+**Status:** Milestone 1 in progress: a local credit book that saves on the phone. No cloud sync, backup or export yet, so it is not ready for real shop records.
+
+**Maintainer:** Abdulrahman Suleiman
 
 ## Layout
 
@@ -12,7 +14,7 @@ Record what customers owe, record what they pay, remind them politely through Wh
 |---|---|
 | `app/` | Flutter app (Android and iOS) |
 | `web/public/` | Static website: landing, privacy, support, statement page |
-| `docs/` | Product brief, decisions, environment, checklists, journal |
+| `docs/` | Product brief, data model, decisions, environment, checklists, journal |
 | `.github/workflows/` | CI |
 | `HANDOFF.md` | Where work stands, for the next session |
 

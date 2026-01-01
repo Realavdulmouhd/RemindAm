@@ -46,6 +46,14 @@ jobs:
       - run: flutter --disable-analytics
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test
+      # Generated Drift code and the schema snapshot are committed. Fail if
+      # either is stale, so a schema change cannot ship without its snapshot.
+      - name: Generated code and schema snapshot are current
+        run: |
+          dart run build_runner build
+          dart run drift_dev make-migrations
+          git status --porcelain -- . | tee /tmp/changes
+          test ! -s /tmp/changes
       - run: flutter analyze --fatal-infos
       - run: flutter test
 

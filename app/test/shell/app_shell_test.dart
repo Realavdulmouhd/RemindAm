@@ -1,132 +1,125 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:remindam/src/app.dart';
+import 'package:remindam/src/screens/customer_screen.dart';
+import 'package:remindam/src/screens/customers_screen.dart';
+import 'package:remindam/src/screens/home_screen.dart';
 import 'package:remindam/src/shell/nav_bar.dart';
 
-Future<void> pumpApp(
-  WidgetTester tester, {
-  NavStyle? style,
-  bool reduceMotion = false,
-}) async {
-  tester.view.physicalSize = const Size(1080, 2400);
-  tester.view.devicePixelRatio = 3;
-  addTearDown(tester.view.reset);
-  await tester.pumpWidget(
-    MediaQuery(
-      data: MediaQueryData(
-        size: const Size(360, 800),
-        disableAnimations: reduceMotion,
-      ),
-      child: RemindAmApp(forceStyle: style),
-    ),
-  );
-  await tester.pumpAndSettle();
-}
+import '../support/harness.dart';
 
 Future<void> openCustomer(WidgetTester tester, String name) async {
   await tester.ensureVisible(find.text(name));
   await tester.pumpAndSettle();
   await tester.tap(find.text(name));
-  await tester.pumpAndSettle();
+  await settle(tester);
 }
 
 void main() {
   testWidgets('home total counts only positive balances', (tester) async {
-    await pumpApp(tester, style: NavStyle.material);
-    // 4,500 + 12,750.50 + 890 + 32,000 = 50,140.50; the -500 credit is shown apart.
-    expect(find.text('₦50,140.50'), findsOneWidget);
+    final db = await pumpRemindAm(tester, seed: seedSampleBook);
+    // 4,500 + 12,750.50 + 32,000 = 49,250.50; Grace's ₦500 credit is shown apart.
+    expect(find.text('₦49,250.50'), findsOneWidget);
     expect(find.text('Customers hold ₦500 credit with you'), findsOneWidget);
+    await finish(tester, db);
   });
 
   testWidgets('home lists highest balance first', (tester) async {
-    await pumpApp(tester, style: NavStyle.material);
-    final yusuf = tester.getTopLeft(find.text('Yusuf Abdullahi')).dy;
-    final chinedu = tester.getTopLeft(find.text('Chinedu Okafor')).dy;
-    final amina = tester.getTopLeft(find.text('Amina Bello')).dy;
-    expect(yusuf < chinedu && chinedu < amina, isTrue);
+    final db = await pumpRemindAm(tester, seed: seedSampleBook);
+    double y(String s) => tester.getTopLeft(find.text(s)).dy;
+    expect(y('Yusuf Abdullahi') < y('Chinedu Okafor'), isTrue);
+    expect(y('Chinedu Okafor') < y('Amina Bello'), isTrue);
+    await finish(tester, db);
   });
 
   testWidgets('each tab keeps its own stack', (tester) async {
-    await pumpApp(tester, style: NavStyle.material);
+    final db = await pumpRemindAm(tester, seed: seedSampleBook);
     await openCustomer(tester, 'Amina Bello');
     expect(find.text('History'), findsOneWidget);
-
     await tester.tap(find.text('Settings'));
-    await tester.pumpAndSettle();
-    expect(find.text('Storage check'), findsOneWidget);
-
+    await settle(tester);
+    expect(find.text('Where your records are'), findsOneWidget);
     await tester.tap(find.text('Home'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(
       find.text('History'),
       findsOneWidget,
       reason: 'customer page survives tab switch',
     );
+    await finish(tester, db);
   });
 
   testWidgets('system back pops the tab stack before leaving it', (
     tester,
   ) async {
-    await pumpApp(tester, style: NavStyle.material);
+    final db = await pumpRemindAm(tester, seed: seedSampleBook);
     await openCustomer(tester, 'Amina Bello');
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
-    expect(find.text('History'), findsNothing);
-    expect(find.text('Total owed to you'), findsOneWidget);
+    await settle(tester);
+    // Home keeps its scroll position, so check which screens are on stage
+    // rather than for a header that may be scrolled away.
+    expect(find.byType(CustomerScreen), findsNothing);
+    expect(find.byType(HomeScreen), findsOneWidget);
 
     await tester.tap(find.text('Customers'));
-    await tester.pumpAndSettle();
+    await settle(tester);
     await tester.binding.handlePopRoute();
-    await tester.pumpAndSettle();
+    await settle(tester);
     expect(
-      find.text('Total owed to you'),
+      find.byType(HomeScreen),
       findsOneWidget,
       reason: 'back from a tab root goes Home',
     );
+    expect(find.byType(CustomersScreen), findsNothing);
+    await finish(tester, db);
   });
 
   testWidgets('glass style blurs, solid style does not', (tester) async {
-    await pumpApp(tester, style: NavStyle.floatingGlass);
+    var db = await pumpRemindAm(
+      tester,
+      style: NavStyle.floatingGlass,
+      seed: seedSampleBook,
+    );
     expect(find.byType(BackdropFilter), findsOneWidget);
-    await pumpApp(tester, style: NavStyle.floatingSolid);
+    await finish(tester, db);
+    db = await pumpRemindAm(
+      tester,
+      style: NavStyle.floatingSolid,
+      seed: seedSampleBook,
+    );
     expect(find.byType(BackdropFilter), findsNothing);
+    await finish(tester, db);
   });
 
   testWidgets('floating bar exposes labelled, selectable buttons', (
     tester,
   ) async {
     final handle = tester.ensureSemantics();
-    await pumpApp(tester, style: NavStyle.floatingGlass);
+    final db = await pumpRemindAm(
+      tester,
+      style: NavStyle.floatingGlass,
+      seed: seedSampleBook,
+    );
     expect(find.bySemanticsLabel('Home'), findsOneWidget);
     expect(find.bySemanticsLabel('Record credit or payment'), findsOneWidget);
     expect(
       tester.getSize(find.bySemanticsLabel('Customers')).height,
       greaterThanOrEqualTo(48),
     );
+    await finish(tester, db);
     handle.dispose();
   });
 
   testWidgets('reduce motion removes the selection slide', (tester) async {
-    await pumpApp(tester, style: NavStyle.floatingGlass, reduceMotion: true);
+    final db = await pumpRemindAm(
+      tester,
+      style: NavStyle.floatingGlass,
+      reduceMotion: true,
+      seed: seedSampleBook,
+    );
     final pos = tester.widget<AnimatedPositioned>(
       find.byType(AnimatedPositioned),
     );
     expect(pos.duration, Duration.zero);
-  });
-
-  testWidgets('add entry rejects bad amounts and cannot save yet', (
-    tester,
-  ) async {
-    await pumpApp(tester, style: NavStyle.material);
-    await tester.tap(find.byTooltip('Record credit or payment'));
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField).last, '1.234');
-    await tester.pump();
-    expect(find.text('Kobo can only have two digits'), findsOneWidget);
-    await tester.enterText(find.byType(TextField).last, '1,250.5');
-    await tester.pump();
-    expect(find.text('₦1,250.50'), findsOneWidget);
-    final save = tester.widget<FilledButton>(find.byType(FilledButton));
-    expect(save.onPressed, isNull);
+    await finish(tester, db);
   });
 }

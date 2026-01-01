@@ -13,3 +13,24 @@ Only observed facts. Dates are UTC.
 - `flutter analyze --fatal-infos`: no issues. `flutter test`: 43 passed (35 money parsing and formatting, 8 shell widget tests).
 - A widget test found a 62-pixel overflow in the Credit and Paid buttons at 360 dp width. Fixed.
 - Not yet done: any CI run, any APK or iOS build, any device test, website deployment.
+
+## 2026-11-30 (later)
+
+- The maintainer published commit `4e58731` (tree `c586fba`), signed with SSH key `SHA256:fZRJBDUkP/D0QSvLvPGOfVCb0NzegopjKBQ80Xzss3c`. GitHub reports the signature as valid. It replaced `922923c`, which has the same tree.
+- CI [run 46367219640](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46367219640) ran on `922923c` and passed all three jobs: checks (43 tests), Android debug APK (170,628,612 bytes; artifact `remindam-debug-apk-1`, 89,126,190 bytes zipped, expires 2026-12-03 06:39 UTC), and iOS simulator build plus unsigned device build (Runner.app 18.0 MB, Xcode 26.6). No run exists for `4e58731`.
+- The debug APK's size says nothing about a release APK's size. It has not been measured.
+- `remindam.pages.dev` does not resolve. The website is not deployed.
+- The assistant's uncommitted files matched tree `c586fba` exactly. The working branch now points at `4e58731`.
+- Built the M1 local ledger: Drift schema 1 (shops, customers, entries, outbox) with immutability and correction triggers, a repository with atomic writes, onboarding, customer create and edit, Credit and Paid entry, history, corrections, and an honest "This phone only" status. Demo fixtures are removed from the app.
+- Added drift 2.35.4, drift_dev 2.35.3, build_runner 2.17.1, flutter_riverpod 3.5.0, uuid 4.6.0.
+- In the assistant's container: `flutter analyze --fatal-infos` clean; `flutter test` 80 passed. Not yet built in CI or run on any device.
+- A widget test hang turned out to be the test harness closing Drift from real time while queries ran in fake time. Fixed in the harness.
+
+## 2026-11-30 (M1 review fixes)
+
+- The maintainer reviewed the first M1 patch (`bd003bfb…`), confirmed its checksum and resulting tree, and asked for three fixes before applying it. That patch was not applied.
+- Every save flow (onboarding, shop, customer, entry, correction) now catches any failure, not only rule errors. Storage and SQLite errors show one safe message, keep the typed values, re-enable Save, and never show success. Only the error type is logged.
+- Failure tests use a temporary SQLite trigger that aborts the outbox insert, so the real transaction rolls back. Tests confirm no partial entry or outbox rows and that retry succeeds.
+- Bottom-sheet forms share one layout: fields scroll, Save stays pinned above the keyboard. Tests cover a 320 x 568 dp screen with a 260 dp keyboard at 1x, 1.5x and 2x text.
+- Layout tests found real overflows at large text: the Home header, the status chip, and list rows whose amounts pushed names off screen. Rows now stack the amount under the name at large text sizes. Lists got end padding so the Android Record button no longer covers the last row.
+- In the assistant's container: format check clean, `flutter analyze --fatal-infos` clean, `flutter test` 108 passed. Not yet built in CI or run on any device.

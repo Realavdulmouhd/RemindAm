@@ -35,6 +35,10 @@ abstract final class RaSpace {
 
   /// Minimum touch target on both platforms.
   static const touch = 48.0;
+
+  /// Space after the last row of a list so the Android Record button
+  /// never covers it.
+  static const listEnd = 96.0;
 }
 
 abstract final class RaRadius {

@@ -21,12 +21,28 @@ The 7-day target applies to a cross-platform prototype. Pilot readiness is judge
 - [x] Stack and package compatibility checked (ADR-0001)
 - [x] Flutter app with Android and iOS targets
 - [x] Shared analysis and starter tests pass in the assistant's container (43 tests)
-- [ ] Same checks pass in CI
-- [ ] Android debug APK builds in CI
-- [ ] iOS simulator build and unsigned device compile pass on macOS CI
+- [x] Same checks pass in CI (run 46367219640, commit 922923c, same tree as 4e58731)
+- [x] Android debug APK builds in CI (same run)
+- [x] iOS simulator build and unsigned device compile pass on macOS CI (same run)
 - [x] Build types and signing requirements documented (environment.md)
 - [ ] Android install tested on the developer's phone
 - [x] Route to physical iPhone testing identified (Xcode free Personal Team on the developer's Mac)
 - [ ] Statement site deployed on a free address and headers verified
 - [ ] Navigation prototype checked on devices (glass approximation on iOS, Material on Android)
-- [ ] Evidence links recorded in the journal and handoff
+- [x] Evidence links recorded in the journal and handoff
+
+## M1 acceptance
+
+- [x] Versioned Drift schema with committed snapshot (schema 1)
+- [x] Shop, customer create and edit, optional phone
+- [x] Credit and Paid in integer kobo; atomic save with outbox row
+- [x] Balances computed from entries; negative balances shown; Home total from positive balances
+- [x] Search and ordering
+- [x] Linked corrections (reverse, or reverse and replace)
+- [x] Duplicate save protection
+- [x] Storage failures in every save flow: safe message, input kept, retry works, no partial rows
+- [x] Forms reachable with keyboard open on a 320 x 568 dp screen at 1x, 1.5x and 2x text
+- [x] Tests: 108 passing in the assistant's container (ledger, schema, money, time, failures, layout, widget flows)
+- [ ] CI green on the M1 patch (Linux, Android, macOS)
+- [ ] Android device checklist passed
+- [ ] iOS simulator or device run

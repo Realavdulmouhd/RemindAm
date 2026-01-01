@@ -1,0 +1,9 @@
+targets:
+  $default:
+    builders:
+      drift_dev:
+        options:
+          databases:
+            ledger: lib/src/ledger/ledger_db.dart
+          schema_dir: drift_schemas/
+          test_dir: test/drift/
