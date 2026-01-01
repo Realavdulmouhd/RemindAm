@@ -1,5 +1,6 @@
 import 'package:drift/native.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remindam/src/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remindam/src/ledger/ledger_db.dart';
 import 'package:remindam/src/screens/add_entry_sheet.dart';
@@ -72,18 +73,24 @@ void main() {
       find.text('Saved on this phone: Credit ₦4,500 for Amina Bello'),
       findsOneWidget,
     );
-    expect(find.text('₦4,500'), findsWidgets);
+    // The large balance wraps at commas, so match its wrappable form.
+    expect(find.text(wrappableAmount('₦4,500')), findsOneWidget);
 
     await tapAction(tester, 'Paid');
     await enterField(tester, 'Amount', '1500.50');
     await tapText(tester, 'Save paid');
-    expect(find.text('₦2,999.50'), findsOneWidget);
+    expect(find.text(wrappableAmount('₦2,999.50')), findsOneWidget);
     expect(find.text('owes'), findsOneWidget);
 
     // Reopen: a fresh widget tree reading the same database.
     await tester.pumpWidget(const SizedBox());
     await pumpRemindAm(tester, db: db);
-    expect(find.text('₦2,999.50'), findsWidgets);
+    expect(
+      find.text(wrappableAmount('₦2,999.50')),
+      findsOneWidget,
+      reason: 'Home total',
+    );
+    expect(find.text('₦2,999.50'), findsOneWidget, reason: 'customer row');
     await tapText(tester, 'Amina Bello');
     expect(find.textContaining('Rice and oil'), findsOneWidget);
     expect(find.text('+₦4,500'), findsOneWidget);
@@ -160,7 +167,7 @@ void main() {
     await tapText(tester, 'Change the amount');
     await enterField(tester, 'Correct amount', '4000');
     await tapText(tester, 'Save correction');
-    expect(find.text('₦4,000'), findsWidgets);
+    expect(find.text(wrappableAmount('₦4,000')), findsOneWidget);
     expect(find.text('Correction'), findsOneWidget);
     expect(find.text('Credit (corrected)'), findsOneWidget);
     expect(find.textContaining('Cancelled by a correction'), findsOneWidget);

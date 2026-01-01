@@ -129,7 +129,7 @@ void main() {
         final db = await pump(tester);
         await tester.tap(find.text('Settings'));
         await settle(tester);
-        await tester.tap(find.text('Shop'));
+        await tester.tap(find.byIcon(Icons.edit_outlined));
         await settle(tester);
         await setKeyboard(tester, keyboard);
         await expectReachable(tester, 'Save');

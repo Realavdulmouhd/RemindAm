@@ -5,6 +5,7 @@ import '../design/tokens.dart';
 import '../ledger/models.dart';
 import '../money/kobo.dart';
 import '../providers.dart';
+import '../widgets/amount_text.dart';
 import '../widgets/customer_row.dart';
 import '../widgets/status_chip.dart';
 import 'customer_form_sheet.dart';
@@ -32,6 +33,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     final c = LedgerColors.of(context);
+    final theme = Theme.of(context);
     final shop = ref.watch(shopProvider).value;
     final totals =
         ref.watch(totalsProvider).value ??
@@ -39,6 +41,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final all = ref.watch(customersProvider).value ?? const <CustomerSummary>[];
     final shown = filterCustomers(all, _query);
 
+    // One scrolling column: with large text the header may fill the first
+    // screen, and everything below stays reachable by scrolling.
     return Scaffold(
       body: CustomScrollView(
         slivers: [
@@ -47,7 +51,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
             sliver: SliverPadding(
               padding: const EdgeInsets.fromLTRB(
                 RaSpace.lg,
-                RaSpace.lg,
+                RaSpace.md,
                 RaSpace.lg,
                 0,
               ),
@@ -61,42 +65,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                     children: [
                       Text(
                         shop?.name ?? '',
-                        style: Theme.of(context).textTheme.titleMedium,
+                        style: theme.textTheme.titleMedium?.copyWith(
+                          fontWeight: FontWeight.w700,
+                        ),
                       ),
                       const LocalStatusChip(),
                     ],
                   ),
                   const SizedBox(height: RaSpace.lg),
-                  Text(
-                    'Total owed to you',
-                    style: TextStyle(color: c.inkMuted, fontSize: 14),
-                  ),
-                  Semantics(
-                    label:
-                        'Total owed to you ${formatKobo(totals.owedToShopKobo)}',
-                    excludeSemantics: true,
-                    child: Text(
-                      formatKobo(totals.owedToShopKobo),
-                      style: const TextStyle(
-                        fontSize: 40,
-                        fontWeight: FontWeight.w800,
-                        fontFeatures: tabular,
-                        height: 1.1,
-                      ),
-                    ),
-                  ),
-                  if (totals.customerCreditKobo > 0)
-                    Padding(
-                      padding: const EdgeInsets.only(top: RaSpace.xs),
-                      child: Text(
-                        'Customers hold ${formatKobo(totals.customerCreditKobo)} credit with you',
-                        style: TextStyle(
-                          color: c.paid,
-                          fontSize: 13,
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
+                  _TotalCard(totals: totals),
                   const SizedBox(height: RaSpace.lg),
                   Row(
                     children: [
@@ -111,18 +88,33 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         ),
                       ),
                       const SizedBox(width: RaSpace.sm),
-                      IconButton.filledTonal(
+                      IconButton.outlined(
                         tooltip: 'Add customer',
-                        constraints: const BoxConstraints.tightFor(
-                          width: RaSpace.touch,
-                          height: RaSpace.touch,
+                        constraints: const BoxConstraints(
+                          minWidth: RaSpace.touch + 8,
+                          minHeight: RaSpace.touch + 8,
                         ),
                         onPressed: _addCustomer,
                         icon: const Icon(Icons.person_add_alt),
                       ),
                     ],
                   ),
-                  const SizedBox(height: RaSpace.sm),
+                  if (all.isNotEmpty)
+                    Padding(
+                      padding: const EdgeInsets.only(
+                        top: RaSpace.lg,
+                        bottom: RaSpace.xs,
+                      ),
+                      child: Semantics(
+                        header: true,
+                        child: Text(
+                          'Customers · highest balance first',
+                          style: theme.textTheme.labelLarge?.copyWith(
+                            color: c.inkMuted,
+                          ),
+                        ),
+                      ),
+                    ),
                 ],
               ),
             ),
@@ -168,6 +160,63 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               bottom: MediaQuery.paddingOf(context).bottom + RaSpace.listEnd,
             ),
           ),
+        ],
+      ),
+    );
+  }
+}
+
+/// The figure the owner opens the app for. It keeps the system text size
+/// and wraps at thousands commas when it is wider than the screen.
+class _TotalCard extends StatelessWidget {
+  const _TotalCard({required this.totals});
+  final ShopTotals totals;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = LedgerColors.of(context);
+    final scheme = Theme.of(context).colorScheme;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(RaSpace.lg),
+      decoration: BoxDecoration(
+        color: scheme.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(RaRadius.md),
+        border: Border.all(color: c.rule),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            'Total owed to you',
+            style: TextStyle(
+              color: c.inkMuted,
+              fontSize: 14,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+          const SizedBox(height: RaSpace.xs),
+          AmountText(
+            totals.owedToShopKobo,
+            semanticsPrefix: 'Total owed to you ',
+            style: const TextStyle(
+              fontSize: 40,
+              fontWeight: FontWeight.w800,
+              height: 1.1,
+            ),
+          ),
+          if (totals.customerCreditKobo > 0)
+            Padding(
+              padding: const EdgeInsets.only(top: RaSpace.sm),
+              child: Text(
+                'Customers hold ${formatKobo(totals.customerCreditKobo)} credit with you',
+                style: TextStyle(
+                  color: c.paid,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ),
         ],
       ),
     );

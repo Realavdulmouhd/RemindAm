@@ -124,7 +124,8 @@ void main() {
     final db = await pumpRemindAm(tester, seed: seedSampleBook);
     await tester.tap(find.text('Settings'));
     await settle(tester);
-    await tapText(tester, 'Shop');
+    await tester.tap(find.byIcon(Icons.edit_outlined));
+    await settle(tester);
     await enterField(tester, 'Shop name', 'Musa Stores');
     final heal = await injectWriteFailure(tester, db);
     await tapText(tester, 'Save');

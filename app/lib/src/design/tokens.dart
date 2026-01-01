@@ -119,8 +119,29 @@ ThemeData buildTheme(Brightness brightness) {
     outlineVariant: dark ? RaColors.ruleDark : RaColors.rule,
   );
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+  final rule = dark ? RaColors.ruleDark : RaColors.rule;
+  OutlineInputBorder border(Color color, [double width = 1]) =>
+      OutlineInputBorder(
+        borderRadius: BorderRadius.circular(RaRadius.md),
+        borderSide: BorderSide(color: color, width: width),
+      );
   return base.copyWith(
     scaffoldBackgroundColor: scheme.surface,
+    // Filled, outlined fields read as places to type in bright light, more
+    // clearly than a thin underline.
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true,
+      fillColor: scheme.surfaceContainerLow,
+      border: border(rule),
+      enabledBorder: border(rule),
+      focusedBorder: border(scheme.primary, 2),
+      errorBorder: border(scheme.error),
+      focusedErrorBorder: border(scheme.error, 2),
+      contentPadding: const EdgeInsets.symmetric(
+        horizontal: RaSpace.lg,
+        vertical: RaSpace.md,
+      ),
+    ),
     textTheme: base.textTheme.apply(
       bodyColor: scheme.onSurface,
       displayColor: scheme.onSurface,

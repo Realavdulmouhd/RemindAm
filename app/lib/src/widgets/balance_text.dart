@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
 import '../money/kobo.dart';
+import 'amount_text.dart';
 
 /// A balance always carries words as well as color:
 /// "owes", "settled", or "has credit".
@@ -36,7 +37,9 @@ class BalanceLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            kobo == 0 ? '₦0' : amount,
+            // The large balance wraps at thousands commas instead of
+            // overflowing when text is enlarged.
+            kobo == 0 ? '₦0' : (large ? wrappableAmount(amount) : amount),
             style: TextStyle(
               fontSize: large ? 34 : 17,
               fontWeight: FontWeight.w700,

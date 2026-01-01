@@ -34,3 +34,21 @@ Only observed facts. Dates are UTC.
 - Bottom-sheet forms share one layout: fields scroll, Save stays pinned above the keyboard. Tests cover a 320 x 568 dp screen with a 260 dp keyboard at 1x, 1.5x and 2x text.
 - Layout tests found real overflows at large text: the Home header, the status chip, and list rows whose amounts pushed names off screen. Rows now stack the amount under the name at large text sizes. Lists got end padding so the Android Record button no longer covers the last row.
 - In the assistant's container: format check clean, `flutter analyze --fatal-infos` clean, `flutter test` 108 passed. Not yet built in CI or run on any device.
+
+## 2026-11-30 (M1 published)
+
+- The maintainer applied `remindam-m1-r2.patch`, signed locally and pushed `f3a84a0` (tree `382f422`, parent `4e58731`). The signature's key is `SHA256:fZRJ…3c`; GitHub reports it valid. Author and committer are the maintainer. Both dates read 2026-01-02T00:00:00+08:00, as the maintainer requested for that commit; the work and the run happened on 2026-11-30.
+- [CI run 46398967018](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46398967018) ran on `f3a84a0`. Checks passed (format, generated code current, analysis, 108 tests). Android debug APK built: 173,715,856 bytes, artifact `remindam-debug-apk-2` (92,219,735 bytes zipped, expires 2026-12-03 10:24 UTC). iOS simulator build and unsigned device build passed (Runner.app 19.0 MB, Xcode 26.6).
+- Cloudflare Pages deployed `f3a84a0` (check "Deploy successful", preview `ba24be38.remindam.pages.dev`). The container could not reach `pages.dev` at first; the maintainer approved a personal environment "RemindAm" that allows `remindam.pages.dev` and `ba24be38.remindam.pages.dev`.
+- Header check results are in `docs/deployment.md`. `/s` and `/s/` return `private, no-store` and `noindex, nofollow`. Unknown paths return 200 with the landing page; a 404 page is in the follow-up patch.
+- No device test yet on any platform.
+
+## 2026-11-30 (first device run, M2 work)
+
+- The maintainer sent screenshots of M1 running on a physical Android phone: onboarding, a shop "Testing", customer "Tester1" with ₦189,100 shown, Home, Customers, Settings, the customer picker and the New customer form above the keyboard. Settings showed version 1.0.0 (2). Phone model and Android version were not reported. Nothing else about device behavior is confirmed.
+- The maintainer asked to drop the 1.4x cap from `remindam-m2-1.patch` before applying it. That patch was not applied; `remindam-m2-2.patch` replaces it.
+- Found that CI signed each debug APK with a key generated fresh on that run's runner. The installed M1 app can therefore never be updated in place. Test builds now get the `.test` app ID so they install beside M1, and CI signs them with a stable key from repository secrets once the maintainer creates it. A recipe for creating the key with Git for Windows' OpenSSL was checked here with a throwaway key; Java keytool read it.
+- Drew a launcher icon (ledger page with a tick badge) with a script, generated Android adaptive, monochrome and legacy icons and all iOS sizes. The adaptive foreground stays inside the 66 dp safe zone (measured radius 0.294 of the canvas, limit 0.306).
+- Home's total now keeps the system text size and wraps after thousands commas. Settings copy simplified; details moved into Diagnostics. Shared filled input style.
+- Rendered screenshots in the test environment at 1x and 2x text (Roboto loaded from the Flutter SDK). Flutter's test renderer draws shadows as solid outlines, so the Record button's black outline in those images is not real.
+- Proposed an Android backup policy (ADR-0004). Not implemented.

@@ -4,7 +4,9 @@ A simple credit book for Nigerian shop owners, for Android and iPhone.
 
 Record what customers owe, record what they pay, remind them politely through WhatsApp, and keep a recoverable copy of the book.
 
-**Status:** Milestone 1 in progress: a local credit book that saves on the phone. No cloud sync, backup or export yet, so it is not ready for real shop records.
+**Status:** Milestone 1 published: a local credit book that saves on the phone. Device tests are pending. No cloud sync, backup or export yet, so it is not ready for real shop records.
+
+**Website:** https://remindam.pages.dev (customer statements are not built yet)
 
 **Maintainer:** Abdulrahman Suleiman
 

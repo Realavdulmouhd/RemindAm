@@ -27,7 +27,7 @@ The 7-day target applies to a cross-platform prototype. Pilot readiness is judge
 - [x] Build types and signing requirements documented (environment.md)
 - [ ] Android install tested on the developer's phone
 - [x] Route to physical iPhone testing identified (Xcode free Personal Team on the developer's Mac)
-- [ ] Statement site deployed on a free address and headers verified
+- [x] Site deployed on remindam.pages.dev and headers verified (docs/deployment.md). Statement service is a stub
 - [ ] Navigation prototype checked on devices (glass approximation on iOS, Material on Android)
 - [x] Evidence links recorded in the journal and handoff
 
@@ -43,6 +43,18 @@ The 7-day target applies to a cross-platform prototype. Pilot readiness is judge
 - [x] Storage failures in every save flow: safe message, input kept, retry works, no partial rows
 - [x] Forms reachable with keyboard open on a 320 x 568 dp screen at 1x, 1.5x and 2x text
 - [x] Tests: 108 passing in the assistant's container (ledger, schema, money, time, failures, layout, widget flows)
-- [ ] CI green on the M1 patch (Linux, Android, macOS)
+- [x] CI green on M1 (run 46398967018, commit f3a84a0)
 - [ ] Android device checklist passed
 - [ ] iOS simulator or device run
+
+## M2 acceptance (in progress)
+
+- [x] Launcher icon for Android (adaptive, monochrome, legacy) and iOS (all asset catalog sizes), drawn by `app/tool/icons/make_icons.py`
+- [x] Home total respects system text size: no cap, wraps at thousands commas, tested at 1x, 1.5x and 2x on 320 dp
+- [x] Settings copy simplified; implementation details in Diagnostics
+- [x] Stable test signing in CI, test app ID beside M1 (needs the maintainer's key and secrets to take effect)
+- [x] Android backup policy proposed (ADR-0004), not implemented
+- [ ] CI green on the M2 patch, including the signed Android build
+- [ ] Test APK installs next to M1 on the maintainer's phone; second test build updates the first and keeps data
+- [ ] Design slice reviewed on a device: Customer ledger, Add Entry, light and dark, local-only state
+- [ ] iOS: simulator or device run (no Mac assumed)

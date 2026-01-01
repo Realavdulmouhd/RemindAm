@@ -2,10 +2,12 @@
 
 ## Current state
 
-- **Milestone:** M1, local ledger. Code complete in an uncommitted patch (second revision, after review). Not yet built in CI or run on a device.
+- **Milestone:** M1 published and green in CI. M1 runs on the maintainer's Android phone (screenshots only; behavior checks pending). M2 in an unapplied patch.
 - **Repository:** `Realavdulmouhd/RemindAm` (public), branch `main`.
-- **Published base:** `4e5873104382947927da565c39004f093784289a`, tree `c586fba7a902247de66cf4b6b25f8644a50ea493`. Signed with the maintainer's key `SHA256:fZRJBDUkP/D0QSvLvPGOfVCb0NzegopjKBQ80Xzss3c`; GitHub reports the signature as valid.
-- **CI evidence:** run 46367219640 passed all three jobs on `922923c`, which has the same tree as `4e58731`. No CI run exists for `4e58731` itself.
+- **Published head:** `f3a84a0c2caafb8e2d1c00937465f589e4757825`, tree `382f422b997eab64259203fadb0078dd2666d0ed`, parent `4e58731`. Signed with the maintainer's key `SHA256:fZRJBDUkP/D0QSvLvPGOfVCb0NzegopjKBQ80Xzss3c`; GitHub reports it valid.
+- **CI evidence:** run 46398967018 on `f3a84a0`: checks (108 tests), Android debug APK, iOS simulator and unsigned device builds all passed. Artifact `remindam-debug-apk-2` expires 2026-12-03 10:24 UTC.
+- **Website:** https://remindam.pages.dev, Cloudflare Pages under the maintainer's account, deploys `main` automatically. `f3a84a0` deployed. Headers checked; results in `docs/deployment.md`. The statement service is a stub.
+- **Cloud environment:** personal environment "RemindAm" allows `remindam.pages.dev` and `ba24be38.remindam.pages.dev` so sessions can check the site.
 
 ## Decisions
 
@@ -14,20 +16,20 @@
 - ADR-0003 (proposed, awaiting the maintainer's review): append-only entries with stored signed effects, linked corrections, outbox written in the same transaction.
 - App ID `io.github.realavdulmouhd.remindam` stays provisional until the first signed pilot build.
 
-## Checks passed (assistant container, 2026-11-30, on the M1 patch)
+## Pending patch (on top of f3a84a0)
 
-`dart format` check clean, `flutter analyze --fatal-infos` clean, `flutter test` 108 passed. Generated Drift code and the schema snapshot are stable on regeneration.
+`remindam-m2-2.patch` replaces the unapplied `remindam-m2-1.patch`. It adds: the 404 page and deployment evidence; the launcher icon; a Home total that keeps the system text size and wraps at commas (no cap); simplified Settings with Diagnostics; stable test signing with the `.test` app ID; ADR-0004 (backup policy, proposed); `docs/android-signing.md`.
 
 ## Known gaps
 
-- M1 not built in CI. The Android debug APK from run 46367219640 is the M0 demo, not M1.
-- No device test on Android or iOS for any milestone.
-- Website not deployed.
+- Android: M1 seen running in screenshots; no behavior check reported yet. iOS: no device or simulator run.
+- The installed M1 app was signed with a throwaway CI key and cannot be updated in place. Test builds install beside it as RemindAm Test (`docs/android-signing.md`).
+- Unknown website paths return 200 until the 404 page deploys.
 - No cloud sync, owner account, backup or export. Records live only on the phone.
 - The local database is not encrypted.
-- Android Auto Backup is on by default, so Android may copy the database to the user's Google account backup. Decide before the pilot whether to allow, exclude or encrypt it.
+- Android backup is still the platform default. ADR-0004 proposes a policy; awaiting decision.
 - No licence chosen.
-- At 2x text on a 320 dp screen, Home's search row sits below the fold and needs a scroll. Revisit in the M2 design slice.
+- At 1.5x and 2x text on a 320 dp screen, Home's search needs one scroll; tested as reachable.
 
 ## Working arrangement (permanent)
 
@@ -38,7 +40,7 @@ Agents do not commit. They hand over a binary patch with its SHA-256, base commi
 | Service | Purpose | When | Cost |
 |---|---|---|---|
 | GitHub | Code, CI, issues | Exists | Free (public repo) |
-| Cloudflare | Website on `*.pages.dev` | Now | Free plan |
+| Cloudflare | Website on `remindam.pages.dev` | Exists, deployed | Free plan |
 | Supabase | Owner sign-in and cloud records | M3 | Free plan; check limits before relying on it |
 | Support email | Pilot support and privacy contact | Before pilot | Free mailbox |
 | Google Play Console | Clean Android installs and updates | Decide before pilot | One-time fee; confirm current amount first |
@@ -48,18 +50,13 @@ Create each under the maintainer's own account. Grant collaborators scoped acces
 
 ## Waiting on the maintainer
 
-1. Review and apply the M1 patch, sign and push. Temporary timestamp instructions for this one commit are below.
-2. Create the Cloudflare Pages project and report the address it gives.
-3. Android phone: model, Android version, free storage, and whether the M0 APK was installed. Then run the checklist in `docs/platform-checklist.md` on the M1 APK.
-4. Mac: macOS version, free disk space, whether Xcode is installed. iPhone: model and iOS version.
-5. Choose a licence, or say to keep the code all rights reserved for now.
+1. Report phone model, Android version, free storage, and the M1 checklist results.
+2. Review `remindam-m2-2.patch`. Say which timestamp, if any, the next commit should carry; none is assumed.
+3. Create the Android test key and add the two GitHub secrets (`docs/android-signing.md`).
+4. Decide the Android backup policy (ADR-0004).
+5. iOS route: no Mac is assumed. Say if one becomes available, and the iPhone model and iOS version.
+6. Licence: pending. No open-source licence is added until the maintainer decides.
 
 ## Next task
 
-After the M1 push: read the CI run, fix failures, then start M2 (design slice polish on both platforms) and the Android Auto Backup decision.
-
----
-
-## Temporary: requested timestamp for the next commit only
-
-The maintainer asked that the next implementation commit (M1) record author and committer time **2026-01-02 00:00:00 +0800 (Australia/Perth)**. This is requested Git metadata, not the date the work happened. Do not reuse it for later commits; ask again.
+Continue M2: the design slice on both platforms (Home, Customer ledger, Add Entry, navigation, light and dark, local-only and pending states), keep Home search on screen at large text, and the Android Auto Backup decision.

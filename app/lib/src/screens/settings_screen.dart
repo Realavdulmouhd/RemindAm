@@ -46,41 +46,80 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       ),
       body: ListView(
         children: [
+          const _SectionHeader('Shop'),
           ListTile(
-            title: const Text('Shop'),
-            subtitle: Text(
-              [shop?.name, shop?.phone].whereType<String>().join(' · '),
-            ),
+            title: Text(shop?.name ?? ''),
+            subtitle: shop?.phone == null ? null : Text(shop!.phone!),
             trailing: const Icon(Icons.edit_outlined),
             onTap: shop == null ? null : () => showShopForm(context, shop),
           ),
-          const Divider(),
-          ListTile(
-            title: const Text('Where your records are'),
-            subtitle: Text(
-              'Saved on this phone only. Cloud sync and backup are not built yet. '
-              '$pending change${pending == 1 ? '' : 's'} will upload once sync exists.',
+          const _SectionHeader('Your records'),
+          const ListTile(
+            leading: Icon(Icons.smartphone),
+            title: Text(
+              'Saved on this phone. Cloud backup isn’t available yet.',
             ),
           ),
           ListTile(
-            title: const Text('Owner account, backup, export'),
+            leading: const Icon(Icons.lock_clock_outlined),
+            title: const Text('Owner account, backup and export'),
+            subtitle: Text('Coming later', style: TextStyle(color: c.inkMuted)),
+          ),
+          const _SectionHeader('Diagnostics'),
+          ExpansionTile(
+            title: const Text('Details for support'),
             subtitle: Text(
-              'Not available yet',
+              'App version $_version',
               style: TextStyle(color: c.inkMuted),
             ),
+            children: [
+              _DetailRow('App version', _version),
+              _DetailRow('Platform', defaultTargetPlatform.name),
+              _DetailRow('Navigation', widget.navStyle.description),
+              _DetailRow('Changes recorded for future sync', '$pending'),
+            ],
           ),
-          const Divider(),
-          ListTile(title: const Text('App version'), subtitle: Text(_version)),
-          ListTile(
-            title: const Text('Platform'),
-            subtitle: Text(defaultTargetPlatform.name),
-          ),
-          ListTile(
-            title: const Text('Navigation style'),
-            subtitle: Text(widget.navStyle.description),
-          ),
+          const SizedBox(height: RaSpace.listEnd),
         ],
       ),
     );
   }
+}
+
+class _SectionHeader extends StatelessWidget {
+  const _SectionHeader(this.text);
+  final String text;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    header: true,
+    child: Padding(
+      padding: const EdgeInsets.fromLTRB(
+        RaSpace.lg,
+        RaSpace.xl,
+        RaSpace.lg,
+        RaSpace.xs,
+      ),
+      child: Text(
+        text,
+        style: Theme.of(context).textTheme.titleSmall?.copyWith(
+          color: LedgerColors.of(context).inkMuted,
+          fontWeight: FontWeight.w700,
+        ),
+      ),
+    ),
+  );
+}
+
+class _DetailRow extends StatelessWidget {
+  const _DetailRow(this.label, this.value);
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) => ListTile(
+    dense: true,
+    title: Text(label),
+    subtitle: SelectableText(value),
+  );
 }

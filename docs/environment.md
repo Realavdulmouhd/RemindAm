@@ -9,7 +9,7 @@
    - macOS: iOS simulator build and unsigned device compile
    Documentation-only changes start no build.
 3. Read failures in the Actions log.
-4. Download the APK from the run's **Artifacts** section. It is kept for 3 days.
+4. Download the APK from the run's **Artifacts** section (`remindam-test-apk-stable-<run>`). It is kept for 3 days. See `docs/android-signing.md` for why the key matters.
 5. Install it on the Android phone and run the checklist in [platform-checklist.md](platform-checklist.md).
 6. Record the result in [journal.md](journal.md).
 
@@ -23,7 +23,7 @@ The repository is public, and GitHub documents standard hosted runners (Linux an
 
 | Type | Signed with | Who may install it |
 |---|---|---|
-| Debug | Throwaway debug key made by the build | The developer's own phone only |
+| Test (debug build, app ID `…remindam.test`, label RemindAm Test) | Stable test key from GitHub secrets; throwaway key if the secrets are missing | The developer's own phone only |
 | Signed pilot | The RemindAm **app-signing key** | Pilot shops, by sideloading |
 | Play release | Google's app-signing key under Play App Signing; the developer signs uploads with an **upload key** | Anyone, through Google Play |
 

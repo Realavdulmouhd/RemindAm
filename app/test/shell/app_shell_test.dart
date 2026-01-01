@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remindam/src/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remindam/src/screens/customer_screen.dart';
 import 'package:remindam/src/screens/customers_screen.dart';
@@ -18,7 +19,7 @@ void main() {
   testWidgets('home total counts only positive balances', (tester) async {
     final db = await pumpRemindAm(tester, seed: seedSampleBook);
     // 4,500 + 12,750.50 + 32,000 = 49,250.50; Grace's ₦500 credit is shown apart.
-    expect(find.text('₦49,250.50'), findsOneWidget);
+    expect(find.text(wrappableAmount('₦49,250.50')), findsOneWidget);
     expect(find.text('Customers hold ₦500 credit with you'), findsOneWidget);
     await finish(tester, db);
   });
@@ -37,7 +38,7 @@ void main() {
     expect(find.text('History'), findsOneWidget);
     await tester.tap(find.text('Settings'));
     await settle(tester);
-    expect(find.text('Where your records are'), findsOneWidget);
+    expect(find.text('Your records'), findsOneWidget);
     await tester.tap(find.text('Home'));
     await settle(tester);
     expect(
