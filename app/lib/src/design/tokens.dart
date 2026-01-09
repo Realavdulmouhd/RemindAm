@@ -14,6 +14,11 @@ abstract final class RaColors {
   static const paid = Color(0xFF0B6B40); // green: amount owed goes down
   static const accent = Color(0xFF1F4FD1);
 
+  // Brand mark diagonal. Kept separate from [paid] so the logo colour can
+  // change without changing what a payment looks like.
+  static const brandGreen = Color(0xFF1E8E5A);
+  static const brandGreenOnDark = Color(0xFF4CC38A);
+
   // Dark
   static const paperDark = Color(0xFF111418);
   static const paperRaisedDark = Color(0xFF1B2027);

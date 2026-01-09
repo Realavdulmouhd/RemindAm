@@ -54,7 +54,7 @@ The 7-day target applies to a cross-platform prototype. Pilot readiness is judge
 - [x] Settings copy simplified; implementation details in Diagnostics
 - [x] Stable test signing in CI, test app ID beside M1 (needs the maintainer's key and secrets to take effect)
 - [x] Android backup policy proposed (ADR-0004), not implemented
-- [ ] CI green on the M2 patch, including the signed Android build
+- [x] CI green on M2 (run 46513178561, commit e55cf66), Android signed with the stable test key
 - [ ] Test APK installs next to M1 on the maintainer's phone; second test build updates the first and keeps data
 - [ ] Design slice reviewed on a device: Customer ledger, Add Entry, light and dark, local-only state
 - [ ] iOS: simulator or device run (no Mac assumed)

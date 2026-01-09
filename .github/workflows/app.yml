@@ -102,15 +102,34 @@ jobs:
           rm -f "$RUNNER_TEMP/remindam-test.p12"
           exit $status
       - name: Report APK size and signing certificate
+        env:
+          # Public certificate fingerprint of the stable test key (not a secret).
+          EXPECTED_TEST_CERT: ee07bdc86de82fb832f615e48e8e55e609c50cdd600f9e8c81e3e2cbe9ff5c5d
         run: |
           apk=build/app/outputs/flutter-apk/app-debug.apk
-          signer=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          cert=$("$signer" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -1 | awk '{print $NF}')
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          cert=$("${tools}apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -1 | awk '{print $NF}')
+          # Read the app ID, version and label from the built APK itself.
+          badging=$("${tools}aapt2" dump badging "$apk")
+          package=$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
+          version=$(printf '%s\n' "$badging" | sed -n "s/^package:.*versionCode='\([^']*\)' versionName='\([^']*\)'.*/\2 (\1)/p")
+          label=$(printf '%s\n' "$badging" | sed -n "s/^application-label:'\(.*\)'$/\1/p")
           {
             echo "APK bytes: $(stat -c%s "$apk")"
+            echo "Package: $package"
+            echo "Version: $version"
+            echo "Label: $label"
             echo "Signing: $SIGNING"
             echo "Certificate SHA-256: $cert"
           } | tee -a "$GITHUB_STEP_SUMMARY"
+          # Fail loudly if the APK would collide with a pilot install or was
+          # signed by a different key than the one testers already have.
+          if [ "$package" != "io.github.realavdulmouhd.remindam.test" ]; then
+            echo "::error::Unexpected package name: $package"; exit 1
+          fi
+          if [ "$SIGNING" = "stable" ] && [ "$cert" != "$EXPECTED_TEST_CERT" ]; then
+            echo "::error::Stable test key changed. Installed test builds would refuse this update."; exit 1
+          fi
           mv "$apk" "build/app/outputs/flutter-apk/remindam-test-${SIGNING}-${{ github.run_number }}.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

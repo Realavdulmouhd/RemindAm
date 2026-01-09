@@ -22,7 +22,11 @@ class CustomerScreen extends ConsumerWidget {
         ref.watch(entriesProvider(customerId)).value ?? const <LedgerEntry>[];
     return Scaffold(
       appBar: AppBar(
-        title: Text(customer?.name ?? ''),
+        title: Text(
+          customer?.name ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         backgroundColor: Colors.transparent,
         actions: [
           if (customer != null)

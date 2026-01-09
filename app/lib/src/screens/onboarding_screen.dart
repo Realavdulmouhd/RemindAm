@@ -4,6 +4,8 @@ import 'package:material_ui/material_ui.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
 import '../widgets/form_sheet.dart';
+import '../design/brand_mark.dart';
+import 'backup_sheets.dart';
 
 class OnboardingScreen extends ConsumerStatefulWidget {
   const OnboardingScreen({super.key});
@@ -50,25 +52,36 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
         child: ListView(
           padding: const EdgeInsets.all(RaSpace.xl),
           children: [
-            const SizedBox(height: RaSpace.xl),
-            Text(
-              'RemindAm',
-              style: TextStyle(color: c.inkMuted, fontWeight: FontWeight.w700),
+            const SizedBox(height: RaSpace.lg),
+            Row(
+              children: [
+                const BrandMark(size: 44),
+                const SizedBox(width: RaSpace.md),
+                Flexible(
+                  child: Text(
+                    'RemindAm',
+                    style: Theme.of(context).textTheme.titleLarge
+                        ?.copyWith(fontWeight: FontWeight.w800),
+                  ),
+                ),
+              ],
             ),
-            const SizedBox(height: RaSpace.sm),
+            const SizedBox(height: RaSpace.xl),
             Text(
               'Start your credit book',
               style: Theme.of(context).textTheme.headlineMedium,
+            ),
+            const SizedBox(height: RaSpace.sm),
+            Text(
+              'Record what customers owe and what they pay. It works without internet.',
+              style: TextStyle(color: c.inkMuted),
             ),
             const SizedBox(height: RaSpace.xl),
             TextField(
               controller: _name,
               textCapitalization: TextCapitalization.words,
               textInputAction: TextInputAction.next,
-              decoration: InputDecoration(
-                labelText: 'Shop name',
-                errorText: _error,
-              ),
+              decoration: const InputDecoration(labelText: 'Shop name'),
             ),
             const SizedBox(height: RaSpace.lg),
             TextField(
@@ -77,8 +90,15 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
               decoration: const InputDecoration(
                 labelText: 'Shop phone (optional)',
               ),
+              onSubmitted: (_) => _start(),
             ),
+            if (_error != null) FormError(_error!),
             const SizedBox(height: RaSpace.xl),
+            SaveButton(
+              label: 'Start my book',
+              onPressed: _saving ? null : _start,
+            ),
+            const SizedBox(height: RaSpace.lg),
             Container(
               padding: const EdgeInsets.all(RaSpace.lg),
               decoration: BoxDecoration(
@@ -86,18 +106,19 @@ class _OnboardingScreenState extends ConsumerState<OnboardingScreen> {
                 borderRadius: BorderRadius.circular(RaRadius.md),
               ),
               child: Text(
-                'Your book is saved on this phone only. Cloud backup is not available yet, '
-                'so if this phone is lost or the app is deleted, the records are lost too.',
+                'Your book is saved on this phone. Export a copy from Settings to keep it safe if the phone '
+                'is lost or the app is deleted.',
                 style: TextStyle(color: c.inkMuted),
               ),
             ),
-            const SizedBox(height: RaSpace.xl),
-            FilledButton(
-              onPressed: _saving ? null : _start,
-              style: FilledButton.styleFrom(
-                minimumSize: const Size.fromHeight(56),
+            const SizedBox(height: RaSpace.md),
+            TextButton.icon(
+              style: TextButton.styleFrom(
+                minimumSize: const Size.fromHeight(RaSpace.touch),
               ),
-              child: const Text('Start my book'),
+              onPressed: () => startRestore(context, ref),
+              icon: const Icon(Icons.settings_backup_restore),
+              label: const Text('I have a RemindAm book file'),
             ),
           ],
         ),

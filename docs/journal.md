@@ -52,3 +52,18 @@ Only observed facts. Dates are UTC.
 - Home's total now keeps the system text size and wraps after thousands commas. Settings copy simplified; details moved into Diagnostics. Shared filled input style.
 - Rendered screenshots in the test environment at 1x and 2x text (Roboto loaded from the Flutter SDK). Flutter's test renderer draws shadows as solid outlines, so the Record button's black outline in those images is not real.
 - Proposed an Android backup policy (ADR-0004). Not implemented.
+
+## 2026-11-30 (M2 published)
+
+- The maintainer created the Android test key, added both repository secrets, applied `remindam-m2-2.patch`, signed locally and pushed `e55cf66` (tree `3081312`, parent `f3a84a0`). Signature key `SHA256:fZRJ…3c`, GitHub reports it valid. Both dates read 2026-01-02T01:00:00+08:00 as the maintainer chose; the work and the run happened on 2026-11-30.
+- [CI run 46513178561](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46513178561) on `e55cf66` passed all three jobs. Checks: 119 tests. Android: `Signing: stable`, certificate SHA-256 `ee07bdc8…5c5d`, equal to the fingerprint the maintainer gave; APK 173,782,901 bytes; artifact `remindam-test-apk-stable-3` (92,278,816 bytes zipped, expires 2026-12-03 21:13 UTC). iOS: simulator build and unsigned device build passed (Runner.app 19.1 MB, Xcode 26.6), so the new icon set compiles.
+- The `.test` app ID is confirmed from the build configuration in `e55cf66`, not from the APK: the artifact download host is blocked from the assistant's container. The follow-up patch makes CI print the package name, version and label from the APK and fail on a wrong package or a changed key.
+- Cloudflare deployed `e55cf66` (preview `9519646e.remindam.pages.dev`). `/nonexistent` now returns 404; `/s` and `/s/` still return `private, no-store` and `noindex, nofollow`.
+
+## 2026-11-30 (RemindAm Test on device, brand exploration)
+
+- The maintainer installed RemindAm Test 1.0.0 (3), package `…remindam.test`, created "Abdul SHOP" with customer "Muhammad" and a ₦5,000 credit, and reported that the records stayed after closing and reopening the app. Screenshots show Home, Customer, Customers and Settings. Nothing else about device behaviour is confirmed.
+- `remindam-m2-3.patch` is still unapplied; the next patch stacks on its tree (`647ab137`).
+- Explored three logo directions (Tally close, Folded R, Round trip) as SVG masters with outlined wordmarks in Fraunces, Bricolage Grotesque and Manrope (all SIL OFL 1.1). Dropped a folded-corner idea (Evernote, stock document icons) and a string-on-finger idea (Google Keep) after searching. No trademark search done.
+- Design fixes from the screenshots: Record hidden on Android Settings, Diagnostics no longer repeats the version, balance words "owes you", "has credit", "settled" with clearer screen-reader labels, row amounts bounded and wrapping. A new test found a 3.8 px overflow on a 320 dp screen when a customer owed ₦98,765,432.10; fixed by bounding the amount column.
+- In the assistant's container: format clean, analysis clean, 126 tests passed. Not yet built in CI or run on a device.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remindam/src/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remindam/src/screens/add_entry_sheet.dart';
 import 'package:remindam/src/widgets/customer_row.dart';
@@ -106,7 +107,7 @@ void main() {
       testWidgets('Correction: Save stays reachable', (tester) async {
         final db = await pump(tester);
         await openCustomer(tester, 'Amina Bello');
-        final entry = find.text('+₦4,500');
+        final entry = find.text(wrappableAmount('+₦4,500'));
         await scrollTo(tester, entry);
         await tester.tap(entry);
         await settle(tester);

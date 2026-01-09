@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
 import '../shell/nav_bar.dart';
+import 'backup_sheets.dart';
 import 'shop_form_sheet.dart';
 
 class SettingsScreen extends ConsumerStatefulWidget {
@@ -61,15 +62,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ),
           ),
           ListTile(
+            leading: const Icon(Icons.ios_share),
+            title: const Text('Export book'),
+            subtitle: const Text(
+              'Save a copy you can restore, or a spreadsheet',
+            ),
+            onTap: shop == null ? null : () => showExportSheet(context),
+          ),
+          ListTile(
+            leading: const Icon(Icons.settings_backup_restore),
+            title: const Text('Restore from a book file'),
+            subtitle: const Text(
+              'Replaces the book on this phone after you confirm',
+            ),
+            onTap: () => startRestore(context, ref),
+          ),
+          Builder(
+            builder: (context) =>
+                ref.watch(canUndoRestoreProvider).value == true
+                ? ListTile(
+                    leading: const Icon(Icons.undo),
+                    title: const Text('Undo last restore'),
+                    subtitle: const Text(
+                      'Put back the book from before the restore',
+                    ),
+                    onTap: () => confirmUndoRestore(context, ref),
+                  )
+                : const SizedBox.shrink(),
+          ),
+          ListTile(
             leading: const Icon(Icons.lock_clock_outlined),
-            title: const Text('Owner account, backup and export'),
-            subtitle: Text('Coming later', style: TextStyle(color: c.inkMuted)),
+            title: const Text('Owner account and cloud sync'),
+            subtitle: Text('Not set up', style: TextStyle(color: c.inkMuted)),
           ),
           const _SectionHeader('Diagnostics'),
           ExpansionTile(
             title: const Text('Details for support'),
             subtitle: Text(
-              'App version $_version',
+              'Version, platform and sync details',
               style: TextStyle(color: c.inkMuted),
             ),
             children: [

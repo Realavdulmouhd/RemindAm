@@ -5,6 +5,7 @@ import '../format/lagos_time.dart';
 import '../ledger/models.dart';
 import '../money/kobo.dart';
 import '../screens/add_entry_sheet.dart';
+import 'amount_text.dart';
 import 'ledger_row.dart';
 
 /// One line of a customer's history. Reversed entries stay visible with a
@@ -40,7 +41,8 @@ class EntryTile extends StatelessWidget {
       title: Text(label),
       subtitle: Text(subtitle),
       trailing: Text(
-        '$sign${formatKobo(e.amountKobo)}',
+        wrappableAmount('$sign${formatKobo(e.amountKobo)}'),
+        textAlign: TextAlign.end,
         style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w700,

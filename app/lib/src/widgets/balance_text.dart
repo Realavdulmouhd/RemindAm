@@ -21,14 +21,20 @@ class BalanceLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = LedgerColors.of(context);
     final scheme = Theme.of(context).colorScheme;
+    // Each state has its own words, not just a colour: positive means the
+    // customer owes the shop, negative means the shop holds their money.
     final (word, color) = kobo > 0
-        ? ('owes', c.credit)
+        ? ('owes you', c.credit)
         : kobo < 0
         ? ('has credit', c.paid)
         : ('settled', c.inkMuted);
     final amount = formatKobo(kobo.abs());
     return Semantics(
-      label: kobo == 0 ? 'Settled' : '$word $amount',
+      label: kobo > 0
+          ? 'Owes you $amount'
+          : kobo < 0
+          ? 'Has $amount credit with you'
+          : 'Settled',
       excludeSemantics: true,
       child: Column(
         crossAxisAlignment: alignStart
@@ -37,9 +43,10 @@ class BalanceLabel extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            // The large balance wraps at thousands commas instead of
-            // overflowing when text is enlarged.
-            kobo == 0 ? '₦0' : (large ? wrappableAmount(amount) : amount),
+            // Wraps at thousands commas instead of overflowing when the
+            // amount is large or the text size is enlarged.
+            kobo == 0 ? '₦0' : wrappableAmount(amount),
+            textAlign: alignStart ? TextAlign.start : TextAlign.end,
             style: TextStyle(
               fontSize: large ? 34 : 17,
               fontWeight: FontWeight.w700,
@@ -47,13 +54,24 @@ class BalanceLabel extends StatelessWidget {
               color: kobo == 0 ? c.inkMuted : scheme.onSurface,
             ),
           ),
-          Text(
-            word,
-            style: TextStyle(
-              fontSize: 12,
-              fontWeight: FontWeight.w600,
-              color: color,
-            ),
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (kobo == 0) ...[
+                Icon(Icons.check_circle_outline, size: 14, color: color),
+                const SizedBox(width: 4),
+              ],
+              Flexible(
+                child: Text(
+                  word,
+                  style: TextStyle(
+                    fontSize: 13,
+                    fontWeight: FontWeight.w600,
+                    color: color,
+                  ),
+                ),
+              ),
+            ],
           ),
         ],
       ),

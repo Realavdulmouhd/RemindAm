@@ -3,6 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remindam/src/app.dart';
+import 'package:remindam/src/backup/book_store.dart';
 import 'package:remindam/src/ledger/ledger_db.dart';
 import 'package:remindam/src/ledger/ledger_repository.dart';
 import 'package:remindam/src/ledger/models.dart';
@@ -58,6 +59,8 @@ Future<LedgerDb> pumpRemindAm(
   Size size = const Size(360, 800),
   double textScale = 1,
   double keyboardHeight = 0,
+  Brightness brightness = Brightness.light,
+  BookStore? store,
   Future<void> Function(LedgerRepository repo)? seed,
 }) async {
   tester.view.physicalSize = size * 3;
@@ -69,6 +72,7 @@ Future<LedgerDb> pumpRemindAm(
     disableAnimations: reduceMotion,
     textScaler: TextScaler.linear(textScale),
     viewInsets: EdgeInsets.only(bottom: keyboardHeight),
+    platformBrightness: brightness,
   );
   final database = db ?? LedgerDb(NativeDatabase.memory());
   if (seed != null) {
@@ -76,7 +80,10 @@ Future<LedgerDb> pumpRemindAm(
   }
   await tester.pumpWidget(
     ProviderScope(
-      overrides: [ledgerDbProvider.overrideWithValue(database)],
+      overrides: [
+        initialLedgerDbProvider.overrideWithValue(database),
+        if (store != null) bookStoreProvider.overrideWithValue(store),
+      ],
       child: ValueListenableBuilder<MediaQueryData>(
         valueListenable: _mediaQuery,
         builder: (_, data, child) => MediaQuery(data: data, child: child!),

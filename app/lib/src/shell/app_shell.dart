@@ -114,7 +114,11 @@ class _AppShellState extends State<AppShell> {
                 child: tabs,
               )
             : tabs,
-        floatingActionButton: floating
+        // Android: Record is the primary action on the ledger tabs only.
+        // On Settings it would sit over support details with no ledger in
+        // view. The iOS add button stays: it is part of the bar, not over
+        // the content.
+        floatingActionButton: floating || _index == 2
             ? null
             : FloatingActionButton.extended(
                 onPressed: _openAddEntry,

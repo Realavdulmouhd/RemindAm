@@ -2,11 +2,11 @@
 
 ## Current state
 
-- **Milestone:** M1 published and green in CI. M1 runs on the maintainer's Android phone (screenshots only; behavior checks pending). M2 in an unapplied patch.
+- **Milestone:** M2 published and green in CI. RemindAm Test runs on the maintainer's phone; restart persistence reported by the maintainer. Brand direction awaiting choice.
 - **Repository:** `Realavdulmouhd/RemindAm` (public), branch `main`.
-- **Published head:** `f3a84a0c2caafb8e2d1c00937465f589e4757825`, tree `382f422b997eab64259203fadb0078dd2666d0ed`, parent `4e58731`. Signed with the maintainer's key `SHA256:fZRJBDUkP/D0QSvLvPGOfVCb0NzegopjKBQ80Xzss3c`; GitHub reports it valid.
-- **CI evidence:** run 46398967018 on `f3a84a0`: checks (108 tests), Android debug APK, iOS simulator and unsigned device builds all passed. Artifact `remindam-debug-apk-2` expires 2026-12-03 10:24 UTC.
-- **Website:** https://remindam.pages.dev, Cloudflare Pages under the maintainer's account, deploys `main` automatically. `f3a84a0` deployed. Headers checked; results in `docs/deployment.md`. The statement service is a stub.
+- **Published head:** `e55cf660d4d11a916d3b23cdc7ca009d60e20c25`, tree `308131225335c30e0cfdb66ffbd3fba26d1567a7`, parent `f3a84a0`. Signed with the maintainer's key `SHA256:fZRJBDUkP/D0QSvLvPGOfVCb0NzegopjKBQ80Xzss3c`; GitHub reports it valid.
+- **CI evidence:** run 46513178561 on `e55cf66`: checks (119 tests), Android test APK signed with the stable test key (certificate `EE:07:…:5C:5D`), iOS simulator and unsigned device builds all passed. Artifact `remindam-test-apk-stable-3` expires 2026-12-03 21:13 UTC.
+- **Website:** https://remindam.pages.dev, Cloudflare Pages under the maintainer's account, deploys `main` automatically. `e55cf66` deployed; unknown paths return 404. Results in `docs/deployment.md`. The statement service is a stub.
 - **Cloud environment:** personal environment "RemindAm" allows `remindam.pages.dev` and `ba24be38.remindam.pages.dev` so sessions can check the site.
 
 ## Decisions
@@ -16,15 +16,15 @@
 - ADR-0003 (proposed, awaiting the maintainer's review): append-only entries with stored signed effects, linked corrections, outbox written in the same transaction.
 - App ID `io.github.realavdulmouhd.remindam` stays provisional until the first signed pilot build.
 
-## Pending patch (on top of f3a84a0)
+## Pending patches (apply in order)
 
-`remindam-m2-2.patch` replaces the unapplied `remindam-m2-1.patch`. It adds: the 404 page and deployment evidence; the launcher icon; a Home total that keeps the system text size and wraps at commas (no cap); simplified Settings with Diagnostics; stable test signing with the `.test` app ID; ADR-0004 (backup policy, proposed); `docs/android-signing.md`.
+1. `remindam-m2-3.patch` on `e55cf66` (tree after: `647ab137`): CI checks the APK's package and test key; M2 evidence in docs.
+2. `remindam-m2-4.patch` on top of 1: design fixes from the device screenshots, three logo directions with SVG masters (`design/brand/`, `docs/brand.md`), roadmap and backlog (`docs/roadmap.md`), design review (`docs/design-review.md`), device observations.
 
 ## Known gaps
 
 - Android: M1 seen running in screenshots; no behavior check reported yet. iOS: no device or simulator run.
 - The installed M1 app was signed with a throwaway CI key and cannot be updated in place. Test builds install beside it as RemindAm Test (`docs/android-signing.md`).
-- Unknown website paths return 200 until the 404 page deploys.
 - No cloud sync, owner account, backup or export. Records live only on the phone.
 - The local database is not encrypted.
 - Android backup is still the platform default. ADR-0004 proposes a policy; awaiting decision.
@@ -50,13 +50,13 @@ Create each under the maintainer's own account. Grant collaborators scoped acces
 
 ## Waiting on the maintainer
 
-1. Report phone model, Android version, free storage, and the M1 checklist results.
-2. Review `remindam-m2-2.patch`. Say which timestamp, if any, the next commit should carry; none is assumed.
-3. Create the Android test key and add the two GitHub secrets (`docs/android-signing.md`).
+1. Choose a brand direction (A, B or C in `docs/brand.md`), or ask for changes.
+2. Apply `remindam-m2-3.patch`, then `remindam-m2-4.patch`. Say which timestamps, if any, the commits should carry; none is assumed.
+3. Report phone model, Android version, and the remaining RemindAm Test checks (offline, payment, correction, update over a previous test build).
 4. Decide the Android backup policy (ADR-0004).
 5. iOS route: no Mac is assumed. Say if one becomes available, and the iPhone model and iOS version.
 6. Licence: pending. No open-source licence is added until the maintainer decides.
 
 ## Next task
 
-Continue M2: the design slice on both platforms (Home, Customer ledger, Add Entry, navigation, light and dark, local-only and pending states), keep Home search on screen at large text, and the Android Auto Backup decision.
+After the brand choice: apply it (launcher icons, favicon, in-app header). Then start feature 1 in `docs/roadmap.md`: portable export and tested restore.

@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:remindam/src/widgets/amount_text.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:remindam/src/screens/add_entry_sheet.dart';
 
@@ -102,7 +103,7 @@ void main() {
     final db = await pumpRemindAm(tester, seed: seedSampleBook);
     final before = await rowCounts(tester, db);
     await tapText(tester, 'Amina Bello');
-    await tapText(tester, '+₦4,500');
+    await tapText(tester, wrappableAmount('+₦4,500'));
     await enterField(tester, 'Correct amount', '4000');
     final heal = await injectWriteFailure(tester, db);
     await tapText(tester, 'Save correction');

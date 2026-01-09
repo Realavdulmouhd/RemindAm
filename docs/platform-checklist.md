@@ -6,6 +6,7 @@ Each filled cell names its evidence. Blank means not done.
 CI evidence:
 - M0: [run 46367219640](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46367219640) on `922923c` (tree `c586fba`). The published `4e58731` has the same tree but no run of its own.
 - M1: [run 46398967018](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46398967018) on the published `f3a84a0` (tree `382f422`). All three jobs passed.
+- M2: [run 46513178561](https://github.com/Realavdulmouhd/RemindAm/actions/runs/46513178561) on the published `e55cf66` (tree `3081312`). See the M2 table for per-job results.
 
 ## Milestone 0 (tree c586fba)
 
@@ -29,7 +30,7 @@ CI evidence:
 | Credit and Paid entries in kobo | yes | run 46398967018 | | yes | run 46398967018 | | |
 | Balance, negative balance, Home total from positive balances | yes | run 46398967018 | | yes | run 46398967018 | | |
 | Search and ordering | yes | run 46398967018 | | yes | run 46398967018 | | |
-| Persistent history after closing the app | yes | run 46398967018 | | yes | run 46398967018 | | |
+| Persistent history after closing the app | yes | run 46398967018 | reported by maintainer on RemindAm Test 1.0.0 (3), 2026-11-30 | yes | run 46398967018 | | |
 | Correction: change amount or cancel | yes | run 46398967018 | | yes | run 46398967018 | | |
 | Double tap on Save records once | yes | run 46398967018 | | yes | run 46398967018 | | |
 | "This phone only" status | yes | run 46398967018 | | yes | run 46398967018 | | |
@@ -44,16 +45,16 @@ Seen in screenshots: onboarding screen; a shop "Testing" with customer "Tester1"
 
 Not yet confirmed: offline saving, balance arithmetic, corrections, data after a restart, large text, dark and light switching, device details. No M1 row is marked device-tested.
 
-## Milestone 2 (follow-up patch, not yet built in CI)
+## Milestone 2 (commit e55cf66)
 
 | Item | Android Impl | Android Build | Android Device | iOS Impl | iOS Build | iOS Sim | iOS Device |
 |---|---|---|---|---|---|---|---|
-| RemindAm launcher icon (Android adaptive with monochrome, iOS all sizes) | yes | | | yes | | | |
-| Home total keeps system text size and wraps at commas | yes | | | yes | | | |
-| Settings plain copy, Diagnostics section | yes | | | yes | | | |
-| Shared input style, total card, Home section label | yes | | | yes | | | |
-| Test builds: `.test` app ID, "RemindAm Test" label, stable key in CI | yes | | | n/a | n/a | n/a | n/a |
-| Website 404 page | n/a | | | n/a | | | |
+| RemindAm launcher icon (Android adaptive with monochrome, iOS all sizes) | yes | run 46513178561 | | yes | run 46513178561 | | |
+| Home total keeps system text size and wraps at commas | yes | run 46513178561 | | yes | run 46513178561 | | |
+| Settings plain copy, Diagnostics section | yes | run 46513178561 | | yes | run 46513178561 | | |
+| Shared input style, total card, Home section label | yes | run 46513178561 | | yes | run 46513178561 | | |
+| Test builds: `.test` app ID, "RemindAm Test" label, stable key in CI | yes | run 46513178561 (stable key, expected certificate; app ID from build config) | | n/a | n/a | n/a | n/a |
+| Website 404 page | n/a | live check: 404 on `e55cf66` | | n/a | | | |
 
 Shared Dart tests run on Linux and cover both platforms' Dart code, but they are not device evidence.
 
@@ -71,3 +72,23 @@ Install `remindam-debug-apk-2` from run 46398967018 (app version line ends in `(
 8. Turn on airplane mode and repeat step 3. It saves the same way.
 9. Set the phone's font size to the largest setting. Open Record, tap the amount field: the Save button stays visible above the keyboard. Repeat for New customer and a correction. Reset the font size.
 10. Report: phone model, Android version, the "App version" line from Settings, and pass or fail per step.
+
+### RemindAm Test observations (maintainer's report and screenshots, 2026-11-30)
+
+- Installed RemindAm Test 1.0.0 (3), package `io.github.realavdulmouhd.remindam.test`, next to the M1 app.
+- Created shop "Abdul SHOP", customer "Muhammad", one credit of ₦5,000; Home, Customer, Customers and Settings render.
+- **Reported by the maintainer:** after closing and reopening the app, the records were still there.
+- Not yet confirmed: offline saving, payments and their arithmetic, corrections, update over an earlier test build, large text, light mode.
+
+## RemindAm Test install checklist (about 5 minutes)
+
+Keep the M1 **RemindAm** app installed. It holds the Testing book and cannot be updated in place.
+
+1. Download `remindam-test-apk-stable-<run>` from the CI run and install the APK inside it.
+2. The phone now shows two icons: **RemindAm** (old, Flutter icon) and **RemindAm Test** (new ledger icon). Open RemindAm once: the Testing book is still there.
+3. Open RemindAm Test. It starts empty with the shop setup screen. Create a shop and one customer with a credit.
+4. Settings → Details for support shows `1.0.0 (3) · io.github.realavdulmouhd.remindam.test`.
+5. Check: Home total readable, search works, Settings copy reads "Saved on this phone. Cloud backup isn’t available yet."
+6. Optional: set the largest font size and check Home and the Credit form.
+7. When the next CI build arrives, install it over RemindAm Test. It must install as an update, and the data from step 3 must still be there.
+8. Report: phone model, Android version, pass or fail per step, and anything that looked wrong.

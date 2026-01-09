@@ -10,7 +10,7 @@ The statement service is a **stub**. `/s/` serves a static page that reads nothi
 
 | Check | Result | Evidence |
 |---|---|---|
-| Latest `main` commit deployed | Pass | Cloudflare Pages check on `f3a84a0`: "Deploy successful", preview `ba24be38.remindam.pages.dev` |
+| Latest `main` commit deployed | Pass | Cloudflare Pages check on `e55cf66`: "Deploy successful", preview `9519646e.remindam.pages.dev`. Earlier: `f3a84a0`, preview `ba24be38` |
 | Landing page `/` | Pass | 200, title "RemindAm" |
 | Privacy `/privacy.html` | Pass | 308 to `/privacy`, then 200 |
 | Support `/support.html` | Pass | 308 to `/support`, then 200 |
@@ -19,10 +19,10 @@ The statement service is a **stub**. `/s/` serves a static page that reads nothi
 | Served stub matches the repository | Pass | SHA-256 of served `/s/` equals `web/public/s/index.html` |
 | No scripts on the statement stub | Pass | 0 `<script>` tags |
 | CSP, `Referrer-Policy: no-referrer`, `nosniff`, HSTS, Permissions-Policy on every route | Pass | Present on all final responses |
-| Unknown path returns 404 | **Fail** on `f3a84a0` | `/nonexistent` returns 200 with the landing page. Fix: `web/public/404.html` in the follow-up patch; recheck after it deploys |
+| Unknown path returns 404 | Pass on `e55cf66` | `/nonexistent` returns 404 with "Not found · RemindAm" and `Cache-Control: no-store`. `/s/nothing-here` returns 404 with `noindex, nofollow`. (Failed on `f3a84a0`: 200 with the landing page) |
 | Preview deployments not indexed | Pass | Cloudflare adds `X-Robots-Tag: noindex` on `ba24be38.remindam.pages.dev` |
 
-Observed 2026-11-30 from the assistant's container with `curl -L`.
+Observed 2026-11-30 from the assistant's container with `curl -L`, after the `f3a84a0` and `e55cf66` deployments.
 
 ## Notes
 

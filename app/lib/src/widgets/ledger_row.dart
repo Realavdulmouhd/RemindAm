@@ -55,9 +55,14 @@ class LedgerRow extends StatelessWidget {
           )
         : Row(
             children: [
-              Expanded(child: text),
+              Expanded(flex: 3, child: text),
               const SizedBox(width: RaSpace.md),
-              trailing,
+              // Bounded, so a very large amount wraps instead of pushing
+              // the name off screen.
+              Flexible(
+                flex: 2,
+                child: Align(alignment: Alignment.centerRight, child: trailing),
+              ),
             ],
           );
     return InkWell(

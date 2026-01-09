@@ -80,21 +80,17 @@ void main() {
     await enterField(tester, 'Amount', '1500.50');
     await tapText(tester, 'Save paid');
     expect(find.text(wrappableAmount('₦2,999.50')), findsOneWidget);
-    expect(find.text('owes'), findsOneWidget);
+    expect(find.text('owes you'), findsOneWidget);
 
     // Reopen: a fresh widget tree reading the same database.
     await tester.pumpWidget(const SizedBox());
     await pumpRemindAm(tester, db: db);
-    expect(
-      find.text(wrappableAmount('₦2,999.50')),
-      findsOneWidget,
-      reason: 'Home total',
-    );
-    expect(find.text('₦2,999.50'), findsOneWidget, reason: 'customer row');
+    // Home total and the customer's row both show the balance.
+    expect(find.text(wrappableAmount('₦2,999.50')), findsNWidgets(2));
     await tapText(tester, 'Amina Bello');
     expect(find.textContaining('Rice and oil'), findsOneWidget);
-    expect(find.text('+₦4,500'), findsOneWidget);
-    expect(find.text('−₦1,500.50'), findsOneWidget);
+    expect(find.text(wrappableAmount('+₦4,500')), findsOneWidget);
+    expect(find.text(wrappableAmount('−₦1,500.50')), findsOneWidget);
     await finish(tester, db);
   });
 
@@ -162,7 +158,7 @@ void main() {
   ) async {
     final db = await pumpRemindAm(tester, seed: seedSampleBook);
     await tapText(tester, 'Amina Bello');
-    await tapText(tester, '+₦4,500');
+    await tapText(tester, wrappableAmount('+₦4,500'));
     expect(find.text('Correct this entry'), findsOneWidget);
     await tapText(tester, 'Change the amount');
     await enterField(tester, 'Correct amount', '4000');

@@ -33,6 +33,21 @@ flutter test
 - Git signing keys, Android app-signing and upload keys, and Apple certificates are separate things.
 - No assistant credits, generated-by footers or signatures in commits, code or docs.
 
+## Delivery
+
+- Work in complete feature batches. Deliver one versioned ZIP per batch: ordered patches with SHA-256, start and end trees, proposed commit messages and timestamps in a separate manifest, test results, account setup, limitations, a device checklist and a PowerShell runbook. Include an aggregate review diff marked review-only.
+- Do not send a new download for each small fix. Keep internal checkpoints so an interrupted session loses nothing.
+- Group account setup questions into one checklist. Continue independent work while waiting.
+- Requested Git timestamps are metadata. The journal keeps the real dates of work, tests and deployments.
+
+## Code quality
+
+- Clear names, small cohesive functions, explicit invariants, strong types, predictable errors, minimal dependencies.
+- No broad catches that hide defects, no silent failures, no layers without a purpose, no comments that repeat the code.
+- Keep money, ledger rules, storage, sync and presentation separate. Record consequential decisions as short ADRs.
+- Never log names, phone numbers, notes, balances, tokens or credentials.
+- Label unfinished integrations. A screen that exists is not a finished feature.
+
 ## Writing
 
-Plain words, active voice, no filler, no em dashes, no slogans. Docs describe concrete behavior and tradeoffs. First person only for decisions the maintainer has reviewed and adopted.
+Apply Orwell's rules first, then remove filler, stock phrases, repetition, inflated claims and corporate language. This covers replies, docs, UI text, comments, commit messages and store copy. No em dashes. First person only for decisions the maintainer has adopted. Never invent experiences, checks, feedback or credentials.

@@ -22,6 +22,14 @@ The installed M1 app (`io.github.realavdulmouhd.remindam`, version 1.0.0 (2)) wa
 - Without the secrets (for example, a pull request from a fork), CI uses a throwaway key and names the artifact `remindam-test-apk-throwaway-<run>`. Such an APK cannot update a stable install.
 - Pilot and release builds keep the plain app ID and will use a separate pilot key, made before the first pilot.
 
+## Current test key
+
+Created by the maintainer and stored as repository secrets on 2026-11-30. Certificate SHA-256:
+
+`EE:07:BD:C8:6D:E8:2F:B8:32:F6:15:E4:8E:8E:55:E6:09:C5:0C:DD:60:0F:9E:8C:81:E3:E2:CB:E9:FF:5C:5D`
+
+CI run 46513178561 (commit `e55cf66`) reported `Signing: stable` with this certificate. The workflow now fails if a stable-signed APK carries any other certificate, or if the package name is not `io.github.realavdulmouhd.remindam.test`.
+
 ## One-time setup: create the test key (Windows PowerShell)
 
 This uses OpenSSL from Git for Windows. It needs no JDK or Android Studio. The password never appears on screen or in the shell history.
