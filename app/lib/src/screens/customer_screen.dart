@@ -2,12 +2,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../design/tokens.dart';
+import '../format/lagos_time.dart';
 import '../ledger/models.dart';
 import '../providers.dart';
 import '../widgets/balance_text.dart';
 import '../widgets/entry_tile.dart';
 import 'add_entry_sheet.dart';
 import 'correction_sheet.dart';
+import 'reminder_sheet.dart';
 import 'customer_form_sheet.dart';
 
 class CustomerScreen extends ConsumerWidget {
@@ -83,7 +85,9 @@ class CustomerScreen extends ConsumerWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: RaSpace.xl),
+                      const SizedBox(height: RaSpace.md),
+                      _ReminderRow(customer: customer),
+                      const SizedBox(height: RaSpace.lg),
                       Text(
                         'History',
                         style: Theme.of(context).textTheme.titleMedium,
@@ -111,6 +115,38 @@ class CustomerScreen extends ConsumerWidget {
                 const SizedBox(height: RaSpace.listEnd),
               ],
             ),
+    );
+  }
+}
+
+class _ReminderRow extends ConsumerWidget {
+  const _ReminderRow({required this.customer});
+  final CustomerSummary customer;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final last = ref.watch(lastReminderProvider(customer.id)).value;
+    final c = LedgerColors.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
+            minimumSize: const Size.fromHeight(RaSpace.touch),
+          ),
+          onPressed: () => showReminderSheet(context, customer),
+          icon: const Icon(Icons.chat_outlined),
+          label: const Text('Remind on WhatsApp'),
+        ),
+        if (last != null)
+          Padding(
+            padding: const EdgeInsets.only(top: RaSpace.xs),
+            child: Text(
+              'WhatsApp last opened ${formatLagosDateTime(last)}',
+              style: TextStyle(color: c.inkMuted, fontSize: 13),
+            ),
+          ),
+      ],
     );
   }
 }

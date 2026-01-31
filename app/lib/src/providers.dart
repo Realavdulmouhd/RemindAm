@@ -100,3 +100,7 @@ final canUndoRestoreProvider = FutureProvider<bool>((ref) {
   ref.watch(ledgerDbProvider);
   return ref.read(ledgerDbProvider.notifier).canUndoRestore();
 });
+
+final lastReminderProvider = StreamProvider.family<DateTime?, String>(
+  (ref, id) => ref.watch(ledgerRepositoryProvider).watchLastReminder(id),
+);

@@ -389,6 +389,36 @@ ORDER BY e.recorded_at DESC, e.created_at DESC, e.id DESC
     }
   }
 
+  // ----------------------------------------------------------- reminders
+
+  /// Records that WhatsApp was opened with a reminder. This is all the app
+  /// can know: not whether the message was sent or read.
+  Future<void> logReminderOpened(String customerId, int balanceKobo) => _db
+      .into(_db.reminderEvents)
+      .insert(
+        ReminderEventsCompanion.insert(
+          id: newId(),
+          customerId: customerId,
+          openedAt: _now(),
+          balanceKobo: balanceKobo,
+        ),
+      );
+
+  /// When WhatsApp was last opened for this customer, or null.
+  Stream<DateTime?> watchLastReminder(String customerId) => _db
+      .customSelect(
+        'SELECT MAX(opened_at) AS t FROM reminder_events WHERE customer_id = ?',
+        variables: [Variable(customerId)],
+        readsFrom: {_db.reminderEvents},
+      )
+      .watchSingle()
+      .map((r) {
+        final t = r.readNullable<int>('t');
+        return t == null
+            ? null
+            : DateTime.fromMillisecondsSinceEpoch(t, isUtc: true);
+      });
+
   // --------------------------------------------------------------- sync
 
   /// Operations saved on this phone that have not reached the cloud.

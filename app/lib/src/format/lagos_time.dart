@@ -29,8 +29,29 @@ String formatLagosDateTime(DateTime t) {
   return '${l.day} ${_months[l.month - 1]} ${l.year}, ${_two(l.hour)}:${_two(l.minute)}';
 }
 
-/// "30 November" style used in reminders later; short form for lists.
+/// "30 Nov 2026", for lists.
 String formatLagosDate(DateTime t) {
   final l = toLagos(t);
   return '${l.day} ${_months[l.month - 1]} ${l.year}';
+}
+
+const _longMonths = [
+  'January',
+  'February',
+  'March',
+  'April',
+  'May',
+  'June',
+  'July',
+  'August',
+  'September',
+  'October',
+  'November',
+  'December',
+];
+
+/// "30 November 2026", for messages to customers.
+String formatLagosLongDate(DateTime t) {
+  final l = toLagos(t);
+  return '${l.day} ${_longMonths[l.month - 1]} ${l.year}';
 }

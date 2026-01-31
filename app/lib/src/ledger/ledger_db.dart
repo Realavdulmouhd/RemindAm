@@ -6,6 +6,8 @@ import 'package:drift/drift.dart';
 
 import '../money/kobo.dart';
 
+import 'ledger_db.steps.dart';
+
 part 'ledger_db.g.dart';
 
 /// Business tables: shops, customers, entries.
@@ -100,6 +102,20 @@ class Outbox extends Table {
   IntColumn get attempts => integer().withDefault(const Constant(0))();
 }
 
+/// What RemindAm knows about a reminder: that WhatsApp was opened with a
+/// message, for which balance. It cannot know whether the owner sent it or
+/// the customer read it. Local only: not exported and not synced.
+@DataClassName('ReminderEventRow')
+class ReminderEvents extends Table {
+  TextColumn get id => text()();
+  TextColumn get customerId => text().references(Customers, #id)();
+  IntColumn get openedAt => integer()();
+  IntColumn get balanceKobo => integer()();
+
+  @override
+  Set<Column> get primaryKey => {id};
+}
+
 /// SQL the generated schema cannot express: immutability and correction
 /// rules, enforced by the database so no code path can bypass them.
 const _ledgerTriggers = [
@@ -135,14 +151,14 @@ BEGIN SELECT RAISE(ABORT, 'invalid reversal'); END
   'CREATE INDEX customers_shop ON customers (shop_id)',
 ];
 
-@DriftDatabase(tables: [Shops, Customers, Entries, Outbox])
+@DriftDatabase(tables: [Shops, Customers, Entries, Outbox, ReminderEvents])
 class LedgerDb extends _$LedgerDb {
   LedgerDb(super.executor);
 
   /// Bump on every schema change and add a step in [migration].
   /// Never edit a released step: phones in the field may still need it.
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -153,8 +169,15 @@ class LedgerDb extends _$LedgerDb {
       }
     },
     onUpgrade: (m, from, to) async {
-      // Version 1 is the first schema. Future steps go here, in order.
-      throw StateError('No migration from schema $from to $to');
+      // One step per version, in order. Released steps are never edited.
+      if (from > to) {
+        throw StateError(
+          'This book was written by a newer RemindAm (schema $from).',
+        );
+      }
+      await stepByStep(
+        from1To2: (m, schema) async => m.createTable(schema.reminderEvents),
+      )(m, from, to);
     },
     beforeOpen: (details) async {
       await customStatement('PRAGMA foreign_keys = ON');

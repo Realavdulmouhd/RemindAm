@@ -19,12 +19,18 @@ void main() {
   }
 
   test(
-    'a new database has every table, trigger and index of schema 1',
+    'a new database has every table, trigger and index of schema 2',
     () async {
-      expect(db.schemaVersion, 1);
+      expect(db.schemaVersion, 2);
       expect(
         await names('table'),
-        containsAll(['shops', 'customers', 'entries', 'outbox']),
+        containsAll([
+          'shops',
+          'customers',
+          'entries',
+          'outbox',
+          'reminder_events',
+        ]),
       );
       expect(
         await names('trigger'),
@@ -53,6 +59,6 @@ void main() {
 
   test('user_version records the schema version', () async {
     final row = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(row.data.values.single, 1);
+    expect(row.data.values.single, 2);
   });
 }

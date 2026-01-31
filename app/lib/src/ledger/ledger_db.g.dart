@@ -2028,6 +2028,327 @@ class OutboxCompanion extends UpdateCompanion<OutboxRow> {
   }
 }
 
+class $ReminderEventsTable extends ReminderEvents
+    with TableInfo<$ReminderEventsTable, ReminderEventRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $ReminderEventsTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _customerIdMeta = const VerificationMeta(
+    'customerId',
+  );
+  @override
+  late final GeneratedColumn<String> customerId = GeneratedColumn<String>(
+    'customer_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+    defaultConstraints: GeneratedColumn.constraintIsAlways(
+      'REFERENCES customers (id)',
+    ),
+  );
+  static const VerificationMeta _openedAtMeta = const VerificationMeta(
+    'openedAt',
+  );
+  @override
+  late final GeneratedColumn<int> openedAt = GeneratedColumn<int>(
+    'opened_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _balanceKoboMeta = const VerificationMeta(
+    'balanceKobo',
+  );
+  @override
+  late final GeneratedColumn<int> balanceKobo = GeneratedColumn<int>(
+    'balance_kobo',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [id, customerId, openedAt, balanceKobo];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'reminder_events';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<ReminderEventRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('customer_id')) {
+      context.handle(
+        _customerIdMeta,
+        customerId.isAcceptableOrUnknown(data['customer_id']!, _customerIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_customerIdMeta);
+    }
+    if (data.containsKey('opened_at')) {
+      context.handle(
+        _openedAtMeta,
+        openedAt.isAcceptableOrUnknown(data['opened_at']!, _openedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_openedAtMeta);
+    }
+    if (data.containsKey('balance_kobo')) {
+      context.handle(
+        _balanceKoboMeta,
+        balanceKobo.isAcceptableOrUnknown(
+          data['balance_kobo']!,
+          _balanceKoboMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_balanceKoboMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  ReminderEventRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return ReminderEventRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      customerId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}customer_id'],
+      )!,
+      openedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}opened_at'],
+      )!,
+      balanceKobo: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}balance_kobo'],
+      )!,
+    );
+  }
+
+  @override
+  $ReminderEventsTable createAlias(String alias) {
+    return $ReminderEventsTable(attachedDatabase, alias);
+  }
+}
+
+class ReminderEventRow extends DataClass
+    implements Insertable<ReminderEventRow> {
+  final String id;
+  final String customerId;
+  final int openedAt;
+  final int balanceKobo;
+  const ReminderEventRow({
+    required this.id,
+    required this.customerId,
+    required this.openedAt,
+    required this.balanceKobo,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['customer_id'] = Variable<String>(customerId);
+    map['opened_at'] = Variable<int>(openedAt);
+    map['balance_kobo'] = Variable<int>(balanceKobo);
+    return map;
+  }
+
+  ReminderEventsCompanion toCompanion(bool nullToAbsent) {
+    return ReminderEventsCompanion(
+      id: Value(id),
+      customerId: Value(customerId),
+      openedAt: Value(openedAt),
+      balanceKobo: Value(balanceKobo),
+    );
+  }
+
+  factory ReminderEventRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return ReminderEventRow(
+      id: serializer.fromJson<String>(json['id']),
+      customerId: serializer.fromJson<String>(json['customerId']),
+      openedAt: serializer.fromJson<int>(json['openedAt']),
+      balanceKobo: serializer.fromJson<int>(json['balanceKobo']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'customerId': serializer.toJson<String>(customerId),
+      'openedAt': serializer.toJson<int>(openedAt),
+      'balanceKobo': serializer.toJson<int>(balanceKobo),
+    };
+  }
+
+  ReminderEventRow copyWith({
+    String? id,
+    String? customerId,
+    int? openedAt,
+    int? balanceKobo,
+  }) => ReminderEventRow(
+    id: id ?? this.id,
+    customerId: customerId ?? this.customerId,
+    openedAt: openedAt ?? this.openedAt,
+    balanceKobo: balanceKobo ?? this.balanceKobo,
+  );
+  ReminderEventRow copyWithCompanion(ReminderEventsCompanion data) {
+    return ReminderEventRow(
+      id: data.id.present ? data.id.value : this.id,
+      customerId: data.customerId.present
+          ? data.customerId.value
+          : this.customerId,
+      openedAt: data.openedAt.present ? data.openedAt.value : this.openedAt,
+      balanceKobo: data.balanceKobo.present
+          ? data.balanceKobo.value
+          : this.balanceKobo,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderEventRow(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('balanceKobo: $balanceKobo')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(id, customerId, openedAt, balanceKobo);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is ReminderEventRow &&
+          other.id == this.id &&
+          other.customerId == this.customerId &&
+          other.openedAt == this.openedAt &&
+          other.balanceKobo == this.balanceKobo);
+}
+
+class ReminderEventsCompanion extends UpdateCompanion<ReminderEventRow> {
+  final Value<String> id;
+  final Value<String> customerId;
+  final Value<int> openedAt;
+  final Value<int> balanceKobo;
+  final Value<int> rowid;
+  const ReminderEventsCompanion({
+    this.id = const Value.absent(),
+    this.customerId = const Value.absent(),
+    this.openedAt = const Value.absent(),
+    this.balanceKobo = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  ReminderEventsCompanion.insert({
+    required String id,
+    required String customerId,
+    required int openedAt,
+    required int balanceKobo,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       customerId = Value(customerId),
+       openedAt = Value(openedAt),
+       balanceKobo = Value(balanceKobo);
+  static Insertable<ReminderEventRow> custom({
+    Expression<String>? id,
+    Expression<String>? customerId,
+    Expression<int>? openedAt,
+    Expression<int>? balanceKobo,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (customerId != null) 'customer_id': customerId,
+      if (openedAt != null) 'opened_at': openedAt,
+      if (balanceKobo != null) 'balance_kobo': balanceKobo,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  ReminderEventsCompanion copyWith({
+    Value<String>? id,
+    Value<String>? customerId,
+    Value<int>? openedAt,
+    Value<int>? balanceKobo,
+    Value<int>? rowid,
+  }) {
+    return ReminderEventsCompanion(
+      id: id ?? this.id,
+      customerId: customerId ?? this.customerId,
+      openedAt: openedAt ?? this.openedAt,
+      balanceKobo: balanceKobo ?? this.balanceKobo,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (customerId.present) {
+      map['customer_id'] = Variable<String>(customerId.value);
+    }
+    if (openedAt.present) {
+      map['opened_at'] = Variable<int>(openedAt.value);
+    }
+    if (balanceKobo.present) {
+      map['balance_kobo'] = Variable<int>(balanceKobo.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('ReminderEventsCompanion(')
+          ..write('id: $id, ')
+          ..write('customerId: $customerId, ')
+          ..write('openedAt: $openedAt, ')
+          ..write('balanceKobo: $balanceKobo, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$LedgerDb extends GeneratedDatabase {
   _$LedgerDb(QueryExecutor e) : super(e);
   $LedgerDbManager get managers => $LedgerDbManager(this);
@@ -2035,6 +2356,7 @@ abstract class _$LedgerDb extends GeneratedDatabase {
   late final $CustomersTable customers = $CustomersTable(this);
   late final $EntriesTable entries = $EntriesTable(this);
   late final $OutboxTable outbox = $OutboxTable(this);
+  late final $ReminderEventsTable reminderEvents = $ReminderEventsTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -2044,6 +2366,7 @@ abstract class _$LedgerDb extends GeneratedDatabase {
     customers,
     entries,
     outbox,
+    reminderEvents,
   ];
 }
 
@@ -2440,6 +2763,24 @@ final class $$CustomersTableReferences
       manager.$state.copyWith(prefetchedData: cache),
     );
   }
+
+  static MultiTypedResultKey<$ReminderEventsTable, List<ReminderEventRow>>
+  _reminderEventsRefsTable(_$LedgerDb db) => MultiTypedResultKey.fromTable(
+    db.reminderEvents,
+    aliasName: 'customers__id__reminder_events__customer_id',
+  );
+
+  $$ReminderEventsTableProcessedTableManager get reminderEventsRefs {
+    final manager = $$ReminderEventsTableTableManager(
+      $_db,
+      $_db.reminderEvents,
+    ).filter((f) => f.customerId.id.sqlEquals($_itemColumn<String>('id')!));
+
+    final cache = $_typedResult.readTableOrNull(_reminderEventsRefsTable($_db));
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: cache),
+    );
+  }
 }
 
 class $$CustomersTableFilterComposer
@@ -2525,6 +2866,31 @@ class $$CustomersTableFilterComposer
           }) => $$EntriesTableFilterComposer(
             $db: $db,
             $table: $db.entries,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
+
+  Expression<bool> reminderEventsRefs(
+    Expression<bool> Function($$ReminderEventsTableFilterComposer f) f,
+  ) {
+    final $$ReminderEventsTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminderEvents,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderEventsTableFilterComposer(
+            $db: $db,
+            $table: $db.reminderEvents,
             $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
             joinBuilder: joinBuilder,
             $removeJoinBuilderFromRootComposer:
@@ -2682,6 +3048,31 @@ class $$CustomersTableAnnotationComposer
     );
     return f(composer);
   }
+
+  Expression<T> reminderEventsRefs<T extends Object>(
+    Expression<T> Function($$ReminderEventsTableAnnotationComposer a) f,
+  ) {
+    final $$ReminderEventsTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.id,
+      referencedTable: $db.reminderEvents,
+      getReferencedColumn: (t) => t.customerId,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$ReminderEventsTableAnnotationComposer(
+            $db: $db,
+            $table: $db.reminderEvents,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return f(composer);
+  }
 }
 
 class $$CustomersTableTableManager
@@ -2697,7 +3088,11 @@ class $$CustomersTableTableManager
           $$CustomersTableUpdateCompanionBuilder,
           (CustomerRow, $$CustomersTableReferences),
           CustomerRow,
-          PrefetchHooks Function({bool shopId, bool entriesRefs})
+          PrefetchHooks Function({
+            bool shopId,
+            bool entriesRefs,
+            bool reminderEventsRefs,
+          })
         > {
   $$CustomersTableTableManager(_$LedgerDb db, $CustomersTable table)
     : super(
@@ -2762,62 +3157,94 @@ class $$CustomersTableTableManager
                 ),
               )
               .toList(),
-          prefetchHooksCallback: ({shopId = false, entriesRefs = false}) {
-            return PrefetchHooks(
-              db: db,
-              explicitlyWatchedTables: [if (entriesRefs) db.entries],
-              addJoins:
-                  <
-                    T extends TableManagerState<
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic,
-                      dynamic
-                    >
-                  >(state) {
-                    if (shopId) {
-                      state = state.withJoin(
-                        currentTable: table,
-                        currentColumn: table.shopId,
-                        referencedTable: $$CustomersTableReferences
-                            ._shopIdTable(db),
-                        referencedColumn: $$CustomersTableReferences
-                            ._shopIdTable(db)
-                            .id,
-                      ) as T;
-                    }
+          prefetchHooksCallback:
+              ({
+                shopId = false,
+                entriesRefs = false,
+                reminderEventsRefs = false,
+              }) {
+                return PrefetchHooks(
+                  db: db,
+                  explicitlyWatchedTables: [
+                    if (entriesRefs) db.entries,
+                    if (reminderEventsRefs) db.reminderEvents,
+                  ],
+                  addJoins:
+                      <
+                        T extends TableManagerState<
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic,
+                          dynamic
+                        >
+                      >(state) {
+                        if (shopId) {
+                          state = state.withJoin(
+                            currentTable: table,
+                            currentColumn: table.shopId,
+                            referencedTable: $$CustomersTableReferences
+                                ._shopIdTable(db),
+                            referencedColumn: $$CustomersTableReferences
+                                ._shopIdTable(db)
+                                .id,
+                          ) as T;
+                        }
 
-                    return state;
+                        return state;
+                      },
+                  getPrefetchedDataCallback: (items) async {
+                    return [
+                      if (entriesRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          EntryRow,
+                          $EntriesTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._entriesRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).entriesRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                      if (reminderEventsRefs)
+                        await $_getPrefetchedDataByColumns<
+                          CustomerRow,
+                          $CustomersTable,
+                          ReminderEventRow,
+                          $ReminderEventsTable
+                        >(
+                          currentTable: table,
+                          referencedTable: $$CustomersTableReferences
+                              ._reminderEventsRefsTable(db),
+                          managerFromTypedResult: (p0) =>
+                              $$CustomersTableReferences(
+                                db,
+                                table,
+                                p0,
+                              ).reminderEventsRefs,
+                          currentColumn: 'id',
+                          referencedColumn: 'customer_id',
+                          typedResults: items,
+                        ),
+                    ];
                   },
-              getPrefetchedDataCallback: (items) async {
-                return [
-                  if (entriesRefs)
-                    await $_getPrefetchedDataByColumns<
-                      CustomerRow,
-                      $CustomersTable,
-                      EntryRow,
-                      $EntriesTable
-                    >(
-                      currentTable: table,
-                      referencedTable: $$CustomersTableReferences
-                          ._entriesRefsTable(db),
-                      managerFromTypedResult: (p0) =>
-                          $$CustomersTableReferences(db, table, p0).entriesRefs,
-                      currentColumn: 'id',
-                      referencedColumn: 'customer_id',
-                      typedResults: items,
-                    ),
-                ];
+                );
               },
-            );
-          },
         ),
       );
 }
@@ -2834,7 +3261,11 @@ typedef $$CustomersTableProcessedTableManager =
       $$CustomersTableUpdateCompanionBuilder,
       (CustomerRow, $$CustomersTableReferences),
       CustomerRow,
-      PrefetchHooks Function({bool shopId, bool entriesRefs})
+      PrefetchHooks Function({
+        bool shopId,
+        bool entriesRefs,
+        bool reminderEventsRefs,
+      })
     >;
 typedef $$EntriesTableCreateCompanionBuilder = EntriesCompanion Function({
   required String id,
@@ -3642,6 +4073,308 @@ typedef $$OutboxTableProcessedTableManager =
       OutboxRow,
       PrefetchHooks Function()
     >;
+typedef $$ReminderEventsTableCreateCompanionBuilder =
+    ReminderEventsCompanion Function({
+      required String id,
+      required String customerId,
+      required int openedAt,
+      required int balanceKobo,
+      Value<int> rowid,
+    });
+typedef $$ReminderEventsTableUpdateCompanionBuilder =
+    ReminderEventsCompanion Function({
+      Value<String> id,
+      Value<String> customerId,
+      Value<int> openedAt,
+      Value<int> balanceKobo,
+      Value<int> rowid,
+    });
+
+final class $$ReminderEventsTableReferences
+    extends BaseReferences<_$LedgerDb, $ReminderEventsTable, ReminderEventRow> {
+  $$ReminderEventsTableReferences(
+    super.$_db,
+    super.$_table,
+    super.$_typedResult,
+  );
+
+  static $CustomersTable _customerIdTable(_$LedgerDb db) =>
+      db.customers.createAlias('reminder_events__customer_id__customers__id');
+
+  $$CustomersTableProcessedTableManager get customerId {
+    final $_column = $_itemColumn<String>('customer_id')!;
+
+    final manager = $$CustomersTableTableManager(
+      $_db,
+      $_db.customers,
+    ).filter((f) => f.id.sqlEquals($_column));
+    final item = $_typedResult.readTableOrNull(_customerIdTable($_db));
+    if (item == null) return manager;
+    return ProcessedTableManager(
+      manager.$state.copyWith(prefetchedData: [item]),
+    );
+  }
+}
+
+class $$ReminderEventsTableFilterComposer
+    extends Composer<_$LedgerDb, $ReminderEventsTable> {
+  $$ReminderEventsTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get balanceKobo => $composableBuilder(
+    column: $table.balanceKobo,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  $$CustomersTableFilterComposer get customerId {
+    final $$CustomersTableFilterComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableFilterComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderEventsTableOrderingComposer
+    extends Composer<_$LedgerDb, $ReminderEventsTable> {
+  $$ReminderEventsTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get openedAt => $composableBuilder(
+    column: $table.openedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get balanceKobo => $composableBuilder(
+    column: $table.balanceKobo,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  $$CustomersTableOrderingComposer get customerId {
+    final $$CustomersTableOrderingComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableOrderingComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderEventsTableAnnotationComposer
+    extends Composer<_$LedgerDb, $ReminderEventsTable> {
+  $$ReminderEventsTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<int> get openedAt =>
+      $composableBuilder(column: $table.openedAt, builder: (column) => column);
+
+  GeneratedColumn<int> get balanceKobo => $composableBuilder(
+    column: $table.balanceKobo,
+    builder: (column) => column,
+  );
+
+  $$CustomersTableAnnotationComposer get customerId {
+    final $$CustomersTableAnnotationComposer composer = $composerBuilder(
+      composer: this,
+      getCurrentColumn: (t) => t.customerId,
+      referencedTable: $db.customers,
+      getReferencedColumn: (t) => t.id,
+      builder:
+          (
+            joinBuilder, {
+            $addJoinBuilderToRootComposer,
+            $removeJoinBuilderFromRootComposer,
+          }) => $$CustomersTableAnnotationComposer(
+            $db: $db,
+            $table: $db.customers,
+            $addJoinBuilderToRootComposer: $addJoinBuilderToRootComposer,
+            joinBuilder: joinBuilder,
+            $removeJoinBuilderFromRootComposer:
+                $removeJoinBuilderFromRootComposer,
+          ),
+    );
+    return composer;
+  }
+}
+
+class $$ReminderEventsTableTableManager
+    extends
+        RootTableManager<
+          _$LedgerDb,
+          $ReminderEventsTable,
+          ReminderEventRow,
+          $$ReminderEventsTableFilterComposer,
+          $$ReminderEventsTableOrderingComposer,
+          $$ReminderEventsTableAnnotationComposer,
+          $$ReminderEventsTableCreateCompanionBuilder,
+          $$ReminderEventsTableUpdateCompanionBuilder,
+          (ReminderEventRow, $$ReminderEventsTableReferences),
+          ReminderEventRow,
+          PrefetchHooks Function({bool customerId})
+        > {
+  $$ReminderEventsTableTableManager(_$LedgerDb db, $ReminderEventsTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$ReminderEventsTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$ReminderEventsTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$ReminderEventsTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> customerId = const Value.absent(),
+                Value<int> openedAt = const Value.absent(),
+                Value<int> balanceKobo = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderEventsCompanion(
+                id: id,
+                customerId: customerId,
+                openedAt: openedAt,
+                balanceKobo: balanceKobo,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String customerId,
+                required int openedAt,
+                required int balanceKobo,
+                Value<int> rowid = const Value.absent(),
+              }) => ReminderEventsCompanion.insert(
+                id: id,
+                customerId: customerId,
+                openedAt: openedAt,
+                balanceKobo: balanceKobo,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$ReminderEventsTable, ReminderEventRow>(table),
+                  $$ReminderEventsTableReferences(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: ({customerId = false}) {
+            return PrefetchHooks(
+              db: db,
+              explicitlyWatchedTables: [],
+              addJoins:
+                  <
+                    T extends TableManagerState<
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic,
+                      dynamic
+                    >
+                  >(state) {
+                    if (customerId) {
+                      state = state.withJoin(
+                        currentTable: table,
+                        currentColumn: table.customerId,
+                        referencedTable: $$ReminderEventsTableReferences
+                            ._customerIdTable(db),
+                        referencedColumn: $$ReminderEventsTableReferences
+                            ._customerIdTable(db)
+                            .id,
+                      ) as T;
+                    }
+
+                    return state;
+                  },
+              getPrefetchedDataCallback: (items) async {
+                return [];
+              },
+            );
+          },
+        ),
+      );
+}
+
+typedef $$ReminderEventsTableProcessedTableManager =
+    ProcessedTableManager<
+      _$LedgerDb,
+      $ReminderEventsTable,
+      ReminderEventRow,
+      $$ReminderEventsTableFilterComposer,
+      $$ReminderEventsTableOrderingComposer,
+      $$ReminderEventsTableAnnotationComposer,
+      $$ReminderEventsTableCreateCompanionBuilder,
+      $$ReminderEventsTableUpdateCompanionBuilder,
+      (ReminderEventRow, $$ReminderEventsTableReferences),
+      ReminderEventRow,
+      PrefetchHooks Function({bool customerId})
+    >;
 
 class $LedgerDbManager {
   final _$LedgerDb _db;
@@ -3654,4 +4387,6 @@ class $LedgerDbManager {
       $$EntriesTableTableManager(_db, _db.entries);
   $$OutboxTableTableManager get outbox =>
       $$OutboxTableTableManager(_db, _db.outbox);
+  $$ReminderEventsTableTableManager get reminderEvents =>
+      $$ReminderEventsTableTableManager(_db, _db.reminderEvents);
 }
