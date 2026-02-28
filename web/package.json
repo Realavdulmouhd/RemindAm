@@ -1,0 +1,11 @@
+{
+  "name": "remindam-web",
+  "private": true,
+  "description": "Static RemindAm website and customer statement page. No build step; tests only.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}

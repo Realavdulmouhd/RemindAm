@@ -8,14 +8,17 @@
 <title>Statement · RemindAm</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon.ico" sizes="48x48">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <link rel="stylesheet" href="/site.css">
+<script src="/config.js" defer></script>
+<script src="/statement.js" defer></script>
 </head>
 <body>
 <main>
   <p class="mark"><img src="/favicon.svg" alt="" width="28" height="28">RemindAm</p>
-  <h1>Statement</h1>
-  <div class="card"><p>Customer statements are not live yet. This page does not read or send anything in the link.</p></div>
+  <div id="statement" aria-live="polite">
+    <p id="status">Loading statement…</p>
+  </div>
+  <noscript><p>This statement needs JavaScript to load.</p></noscript>
 </main>
 <footer><a href="/">Keep your own book free</a></footer>
 </body>

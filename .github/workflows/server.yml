@@ -1,0 +1,56 @@
+name: Server and website
+
+# Database policies and the statement page. Runs when the schema, its tests
+# or the website change.
+on:
+  push:
+    paths:
+      - "supabase/**"
+      - "tool/test_database.sh"
+      - "web/**"
+      - ".github/workflows/server.yml"
+  pull_request:
+    paths:
+      - "supabase/**"
+      - "tool/test_database.sh"
+      - "web/**"
+      - ".github/workflows/server.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: server-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  database:
+    name: Database authorization tests (local PostgreSQL)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Uses the PostgreSQL 16 that ships on the runner image, with a local
+      # stand-in for Supabase's auth schema. Not a test of the hosted project.
+      - run: ls /usr/lib/postgresql/
+      - run: tool/test_database.sh
+
+  web:
+    name: Statement page tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: "22"
+      - run: npm ci --no-audit --no-fund
+      - run: npm test

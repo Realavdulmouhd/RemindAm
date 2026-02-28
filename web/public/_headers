@@ -1,14 +1,35 @@
+# Cloudflare Pages joins headers from every rule that matches a path. The
+# Content-Security-Policy is therefore set per page group, never on /*, so
+# the statement page gets exactly one policy.
+
 /*
-  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Permissions-Policy: camera=(), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=31536000
 
-/s/*
-  X-Robots-Tag: noindex, nofollow
-  Cache-Control: private, no-store
+# Plain pages: no scripts at all.
+/
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/index.html
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/privacy*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/support*
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+/404.html
+  Content-Security-Policy: default-src 'none'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
 
+# Statement page: its own script, and network access only to Supabase.
 /s
   X-Robots-Tag: noindex, nofollow
   Cache-Control: private, no-store
+/s/*
+  X-Robots-Tag: noindex, nofollow
+  Cache-Control: private, no-store
+  Content-Security-Policy: default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src https://*.supabase.co; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+
+/statement.js
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache
