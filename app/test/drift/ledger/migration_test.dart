@@ -9,6 +9,7 @@ import 'generated/schema.dart';
 
 import 'generated/schema_v1.dart' as v1;
 import 'generated/schema_v2.dart' as v2;
+import 'generated/schema_v3.dart' as v3;
 
 void main() {
   driftRuntimeOptions.dontWarnAboutMultipleDatabases = true;
@@ -40,7 +41,7 @@ void main() {
   // A book written by the published schema-1 app (shop, customer, credit,
   // payment and a correction, with the immutability triggers that app
   // created) must arrive in schema 2 unchanged and still protected.
-  test('a schema 1 book upgrades to schema 2 with every record intact', () async {
+  test('a schema 1 book upgrades to the current schema with every record intact', () async {
     final schema = await verifier.schemaAt(1);
     final old = v1.DatabaseAtV1(schema.newConnection());
     for (final sql in [
@@ -58,7 +59,7 @@ void main() {
     await old.close();
 
     final db = LedgerDb(schema.newConnection());
-    await verifier.migrateAndValidate(db, 2);
+    await verifier.migrateAndValidate(db, 3);
     final balance = await db
         .customSelect(
           "SELECT SUM(effect_kobo) AS b FROM entries WHERE customer_id = 'c1'",
@@ -69,6 +70,8 @@ void main() {
     expect((await db.select(db.customers).getSingle()).phone, '0803 123 4567');
     expect(await db.select(db.outbox).get(), hasLength(1));
     expect(await db.select(db.reminderEvents).get(), isEmpty);
+    expect(await db.select(db.syncState).get(), isEmpty);
+    expect(await db.select(db.statementTokens).get(), isEmpty);
     await expectLater(
       db.customStatement("DELETE FROM entries WHERE id = 'e1'"),
       throwsA(anything),
@@ -78,9 +81,9 @@ void main() {
   });
 
   test('a book from a newer app is refused instead of guessed at', () async {
-    final schema = await verifier.schemaAt(2);
-    final newer = v2.DatabaseAtV2(schema.newConnection());
-    await newer.customStatement('PRAGMA user_version = 3');
+    final schema = await verifier.schemaAt(3);
+    final newer = v3.DatabaseAtV3(schema.newConnection());
+    await newer.customStatement('PRAGMA user_version = 4');
     await newer.close();
     final db = LedgerDb(schema.newConnection());
     await expectLater(db.customSelect('SELECT 1').get(), throwsA(anything));

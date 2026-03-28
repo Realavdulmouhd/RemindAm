@@ -6,6 +6,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 import '../design/tokens.dart';
 import '../providers.dart';
 import '../shell/nav_bar.dart';
+import 'account_section.dart';
 import 'backup_sheets.dart';
 import 'shop_form_sheet.dart';
 
@@ -60,6 +61,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             title: Text(
               'Saved on this phone. Cloud backup isn’t available yet.',
             ),
+            subtitle: Text(
+              'Signing in adds a synced cloud copy. Export a book file for a copy you control.',
+            ),
           ),
           ListTile(
             leading: const Icon(Icons.ios_share),
@@ -90,11 +94,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   )
                 : const SizedBox.shrink(),
           ),
-          ListTile(
-            leading: const Icon(Icons.lock_clock_outlined),
-            title: const Text('Owner account and cloud sync'),
-            subtitle: Text('Not set up', style: TextStyle(color: c.inkMuted)),
-          ),
+          const _SectionHeader('Account'),
+          const AccountSection(),
           const _SectionHeader('Diagnostics'),
           ExpansionTile(
             title: const Text('Details for support'),

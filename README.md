@@ -4,7 +4,7 @@ A simple credit book for Nigerian shop owners, for Android and iPhone.
 
 Record what customers owe, record what they pay, remind them politely through WhatsApp, and keep a recoverable copy of the book.
 
-**Status:** a local credit book with export and restore. Cloud sync, owner accounts and customer statements are in progress. Not yet ready for real shop records.
+**Status:** a local credit book with export and restore and WhatsApp reminders. Owner sign-in, sync and customer statements are built and tested locally and wait on the Supabase project (see `docs/cloud-setup.md`). Not yet ready for real shop records.
 
 **Website:** https://remindam.pages.dev (customer statements are not built yet)
 
@@ -16,6 +16,7 @@ Record what customers owe, record what they pay, remind them politely through Wh
 |---|---|
 | `app/` | Flutter app (Android and iOS) |
 | `web/public/` | Static website: landing, privacy, support, statement page |
+| `supabase/` | Cloud schema, policies, functions and their tests |
 | `docs/` | Product brief, data model, decisions, backup and restore, brand, environment, checklists, journal |
 | `design/brand/` | Brand masters and the script that builds every icon |
 | `.github/workflows/` | CI |

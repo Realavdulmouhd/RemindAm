@@ -67,3 +67,24 @@ Only observed facts. Dates are UTC.
 - Explored three logo directions (Tally close, Folded R, Round trip) as SVG masters with outlined wordmarks in Fraunces, Bricolage Grotesque and Manrope (all SIL OFL 1.1). Dropped a folded-corner idea (Evernote, stock document icons) and a string-on-finger idea (Google Keep) after searching. No trademark search done.
 - Design fixes from the screenshots: Record hidden on Android Settings, Diagnostics no longer repeats the version, balance words "owes you", "has credit", "settled" with clearer screen-reader labels, row amounts bounded and wrapping. A new test found a 3.8 px overflow on a 320 dp screen when a customer owed ₦98,765,432.10; fixed by bounding the amount column.
 - In the assistant's container: format clean, analysis clean, 126 tests passed. Not yet built in CI or run on a device.
+
+## 2026-12-01 (batch: brand, export, reminders, server, sync)
+
+- The maintainer chose brand direction A (Tally close) and asked for larger batches with one package and one publishing run.
+- Remote `main` unchanged at `e55cf66`. `remindam-m2-3.patch` and `remindam-m2-4.patch` were never applied; their changes are included in this batch.
+- Brand: refined the mark (heavier strokes, a real cut-out gap round the diagonal, no slivers; the build checks this). Generated Android legacy, adaptive and themed icons, iOS icons, favicon, touch icons and a social card from `design/brand/build_brand.py`.
+- Export and restore: versioned JSON book file with checksum, CSV for spreadsheets, restore by whole-book replacement with a kept pre-restore copy and undo.
+- WhatsApp reminders: Nigerian number normalisation, polite draft from the real balance, wa.me link, local "WhatsApp last opened" log (schema 2).
+- Server: Supabase schema, RLS, write functions, pull cursor, statement links with hashed tokens; tested on a local PostgreSQL 16 with a stand-in auth schema. Statement page rewritten; tested with Node 22 and jsdom.
+- Sync and account: sync engine (schema 3), Google sign-in through Supabase (off until configured), secure session storage, sync status, statement link creation, links in reminders only when synced.
+- Bugs found by tests and fixed during the batch: pull `hasMore` was always true when a page had rows; a weak correction test used an invalid UUID; the engine linked a book to an account before the server accepted it; a 3.8 px overflow with very large amounts; a generated migration test with empty placeholder data.
+- In the assistant's container: Flutter analysis clean; Flutter tests, database tests and statement page tests all passed (counts in the package manifest). Not yet built in CI, not run against hosted Supabase, not run on a phone.
+
+## 2026-12-02 (batch revision before publishing)
+
+- The maintainer checked the 2026-12-01 package against its checksums and did not apply it. This revision replaces it.
+- Statement paging: `get_statement` sorted by recorded time, creation time and ID but paged by recorded time alone, so entries sharing a recorded time could be skipped. On a local PostgreSQL, the old function showed 51 of 132 entries when 130 shared one time. It now pages with a cursor holding the full sort key, and the page sends it back unchanged. New database and page tests cover that case.
+- `STATEMENT_BASE_URL` was read by the app but never passed by CI. CI now passes it, an empty value means the default page, and a new CI step reports whether each cloud setting is set without printing it.
+- `docs/cloud-setup.md` rewritten from the code: no OAuth redirect URIs or Supabase redirect URLs are needed for the ID-token sign-in; iOS needs its own client and a URL scheme in Info.plist, and CI refuses `GOOGLE_IOS_CLIENT_ID` until that scheme is present. The Supabase documentation could not be reached from the container, so dashboard labels are unconfirmed.
+- `publish-batch.ps1` rewritten: Git and ssh-keygen resolved as applications by absolute path, full package validation, fetch and push URLs checked separately, commits made in a disposable worktree, each signature verified against the maintainer's public key and fingerprint, messages compared with the package. Requested commit times changed to 01:17, 17:42, 08:26 and 20:13 Perth time on the same four dates.
+- In the assistant's container: results are in the package's TEST-RESULTS.md. Not yet built in CI, not run against hosted Supabase, not run on a phone.

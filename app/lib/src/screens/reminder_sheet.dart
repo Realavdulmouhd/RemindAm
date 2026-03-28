@@ -48,6 +48,7 @@ class ReminderSheet extends ConsumerStatefulWidget {
 
 class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   late final TextEditingController _message;
+  late final bool _linkLeftOut;
   bool _opening = false;
   String? _error;
 
@@ -55,12 +56,25 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
   void initState() {
     super.initState();
     final shop = ref.read(shopProvider).value;
+    // Include the statement link only when the cloud copy is complete for
+    // this customer; otherwise the website would show an older balance.
+    final url = ref.read(statementUrlProvider(widget.customer.id)).value;
+    final unsynced =
+        ref.read(hasUnsyncedProvider(widget.customer.id)).value ?? true;
+    _linkLeftOut = url != null && unsynced;
+    final status = ref.read(syncControllerProvider);
     _message = TextEditingController(
       text: draftReminder(
         customerName: widget.customer.name,
         shopName: shop?.name ?? 'your shop',
         balanceKobo: widget.customer.balanceKobo,
         asOf: widget.now ?? DateTime.now(),
+        statement: url != null && !unsynced
+            ? StatementLink(
+                url: url,
+                updatedAt: status.lastSyncedAt ?? DateTime.now(),
+              )
+            : null,
       ),
     );
   }
@@ -154,6 +168,14 @@ class _ReminderSheetState extends ConsumerState<ReminderSheet> {
             padding: const EdgeInsets.only(top: RaSpace.sm),
             child: Text(
               'This account is settled. You do not need to send a reminder.',
+              style: TextStyle(color: c.inkMuted),
+            ),
+          ),
+        if (_linkLeftOut)
+          Padding(
+            padding: const EdgeInsets.only(top: RaSpace.sm),
+            child: Text(
+              'The statement link is left out because some records are not synced yet.',
               style: TextStyle(color: c.inkMuted),
             ),
           ),

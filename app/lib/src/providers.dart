@@ -1,6 +1,15 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:supabase_flutter/supabase_flutter.dart' show Supabase;
+
 import 'backup/backup_platform.dart';
+import 'cloud/account.dart';
+import 'cloud/cloud_config.dart';
+import 'statements/statement_links.dart';
+import 'sync/supabase_sync_server.dart';
+import 'sync/sync_controller.dart';
+import 'sync/sync_server.dart';
 import 'backup/book_file.dart';
 import 'backup/book_store.dart';
 import 'ledger/ledger_db.dart';
@@ -103,4 +112,65 @@ final canUndoRestoreProvider = FutureProvider<bool>((ref) {
 
 final lastReminderProvider = StreamProvider.family<DateTime?, String>(
   (ref, id) => ref.watch(ledgerRepositoryProvider).watchLastReminder(id),
+);
+
+// ----------------------------------------------------------------- cloud
+
+final cloudConfigProvider = Provider<CloudConfig>(
+  (ref) => CloudConfig.fromEnvironment(),
+);
+
+/// Null when this build has no cloud settings. main.dart initialises
+/// Supabase before the app starts when settings exist.
+final accountServiceProvider = Provider<AccountService?>((ref) {
+  final config = ref.watch(cloudConfigProvider);
+  if (!config.isConfigured) return null;
+  // iOS Google sign-in also needs its own client ID and a URL scheme in
+  // Info.plist; without them the account stays unavailable on iOS.
+  if (defaultTargetPlatform == TargetPlatform.iOS &&
+      config.googleIosClientId.isEmpty) {
+    return null;
+  }
+  return SupabaseAccountService(Supabase.instance.client, config);
+});
+
+final accountStateProvider = StreamProvider<AccountState>((ref) async* {
+  final service = ref.watch(accountServiceProvider);
+  if (service == null) {
+    yield const AccountUnavailable();
+    return;
+  }
+  yield service.current;
+  yield* service.changes;
+});
+
+final syncServerProvider = Provider<SyncServer?>((ref) {
+  if (ref.watch(accountServiceProvider) == null) return null;
+  return SupabaseSyncServer(Supabase.instance.client);
+});
+
+final syncControllerProvider = NotifierProvider<SyncController, SyncStatus>(
+  SyncController.new,
+);
+
+final statementLinksProvider = Provider<StatementLinks?>((ref) {
+  final server = ref.watch(syncServerProvider);
+  if (server == null) return null;
+  return StatementLinks(
+    ref.watch(ledgerDbProvider),
+    server,
+    ref.watch(cloudConfigProvider).statementBaseUrl,
+  );
+});
+
+final statementUrlProvider = StreamProvider.family<String?, String>(
+  (ref, id) => watchStatementUrl(
+    ref.watch(ledgerDbProvider),
+    ref.watch(cloudConfigProvider).statementBaseUrl,
+    id,
+  ),
+);
+
+final hasUnsyncedProvider = StreamProvider.family<bool, String>(
+  (ref, id) => watchHasUnsynced(ref.watch(ledgerDbProvider), id),
 );

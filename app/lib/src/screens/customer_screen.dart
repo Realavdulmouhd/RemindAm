@@ -10,6 +10,7 @@ import '../widgets/entry_tile.dart';
 import 'add_entry_sheet.dart';
 import 'correction_sheet.dart';
 import 'reminder_sheet.dart';
+import 'statement_section.dart';
 import 'customer_form_sheet.dart';
 
 class CustomerScreen extends ConsumerWidget {
@@ -87,6 +88,7 @@ class CustomerScreen extends ConsumerWidget {
                       ),
                       const SizedBox(height: RaSpace.md),
                       _ReminderRow(customer: customer),
+                      StatementSection(customer: customer),
                       const SizedBox(height: RaSpace.lg),
                       Text(
                         'History',

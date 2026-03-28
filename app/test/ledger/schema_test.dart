@@ -19,9 +19,9 @@ void main() {
   }
 
   test(
-    'a new database has every table, trigger and index of schema 2',
+    'a new database has every table, trigger and index of schema 3',
     () async {
-      expect(db.schemaVersion, 2);
+      expect(db.schemaVersion, 3);
       expect(
         await names('table'),
         containsAll([
@@ -59,6 +59,6 @@ void main() {
 
   test('user_version records the schema version', () async {
     final row = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(row.data.values.single, 2);
+    expect(row.data.values.single, 3);
   });
 }

@@ -2,6 +2,8 @@
 
 ## Promised features, in build order
 
+Status on 2026-12-01: 1 built and tested; 2, 3 and 4 built and tested locally, waiting on the Supabase project; 5 built (the link appears once statements are live).
+
 | # | Feature | Depends on | Why this position |
 |---|---|---|---|
 | 1 | Portable export (CSV and a versioned full export) and tested restore from that file | Local ledger (done) | Gives every owner a copy of the book now, with no account or server. Also defines the full record format that sync and backup reuse. |

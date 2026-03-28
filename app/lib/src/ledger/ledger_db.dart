@@ -116,6 +116,31 @@ class ReminderEvents extends Table {
   Set<Column> get primaryKey => {id};
 }
 
+/// Local sync bookkeeping (schema 3): the server cursor, the account the
+/// book is linked to, and the time of the last complete sync.
+@DataClassName('SyncStateRow')
+class SyncState extends Table {
+  TextColumn get key => text()();
+  TextColumn get value => text()();
+
+  @override
+  Set<Column> get primaryKey => {key};
+}
+
+/// The current statement link token for a customer (schema 3). The token is
+/// a bearer secret: the server stores only its SHA-256. Kept on the phone so
+/// the owner can share the same link again.
+@DataClassName('StatementTokenRow')
+class StatementTokens extends Table {
+  TextColumn get customerId => text().references(Customers, #id)();
+  TextColumn get token => text()();
+  BoolColumn get shareNotes => boolean()();
+  IntColumn get createdAt => integer()();
+
+  @override
+  Set<Column> get primaryKey => {customerId};
+}
+
 /// SQL the generated schema cannot express: immutability and correction
 /// rules, enforced by the database so no code path can bypass them.
 const _ledgerTriggers = [
@@ -151,14 +176,24 @@ BEGIN SELECT RAISE(ABORT, 'invalid reversal'); END
   'CREATE INDEX customers_shop ON customers (shop_id)',
 ];
 
-@DriftDatabase(tables: [Shops, Customers, Entries, Outbox, ReminderEvents])
+@DriftDatabase(
+  tables: [
+    Shops,
+    Customers,
+    Entries,
+    Outbox,
+    ReminderEvents,
+    SyncState,
+    StatementTokens,
+  ],
+)
 class LedgerDb extends _$LedgerDb {
   LedgerDb(super.executor);
 
   /// Bump on every schema change and add a step in [migration].
   /// Never edit a released step: phones in the field may still need it.
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -177,6 +212,10 @@ class LedgerDb extends _$LedgerDb {
       }
       await stepByStep(
         from1To2: (m, schema) async => m.createTable(schema.reminderEvents),
+        from2To3: (m, schema) async {
+          await m.createTable(schema.syncState);
+          await m.createTable(schema.statementTokens);
+        },
       )(m, from, to);
     },
     beforeOpen: (details) async {

@@ -92,3 +92,27 @@ Keep the M1 **RemindAm** app installed. It holds the Testing book and cannot be 
 6. Optional: set the largest font size and check Home and the Credit form.
 7. When the next CI build arrives, install it over RemindAm Test. It must install as an update, and the data from step 3 must still be there.
 8. Report: phone model, Android version, pass or fail per step, and anything that looked wrong.
+
+## Batch 2026-12-01 (unpublished package)
+
+| Item | Android Impl | Android Build | Android Device | iOS Impl | iOS Build | iOS Sim | iOS Device |
+|---|---|---|---|---|---|---|---|
+| Tally close icons (adaptive, themed, iOS set) | yes | | | yes | | | |
+| Onboarding with brand mark and restore option | yes | | | yes | | | |
+| Export book file and CSV via share sheet | yes | | | yes | | | |
+| Restore with review, confirmation, undo | yes | | | yes | | | |
+| WhatsApp reminder (wa.me) | yes | | | yes | | | |
+| Google sign-in and sync (needs cloud setup) | yes | | | blocked: iOS client ID and URL scheme | | | |
+| Statement link create, share, turn off | yes | | | yes | | | |
+
+Shared Dart tests cover the logic for both platforms; they are not device evidence.
+
+## Batch device checklist (about 10 minutes, RemindAm Test)
+
+1. Install the new test APK over RemindAm Test. It must install as an update and keep "Abdul SHOP". Do not uninstall anything.
+2. The launcher shows the new Tally icon for RemindAm Test.
+3. Settings → Export book → Share book file → save it to your Google Drive or email it to yourself.
+4. Add one entry. Settings → Restore from a book file → pick the saved file. Read the warning, tick the box, Replace my book. The entry you just added is gone.
+5. Settings → Undo last restore. The entry is back.
+6. Give a customer your own WhatsApp number, open them, Remind on WhatsApp → Open WhatsApp. WhatsApp opens with the message; do not send it to anyone else.
+7. Report pass or fail per step, with the phone model and Android version.

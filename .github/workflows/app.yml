@@ -24,6 +24,20 @@ concurrency:
 
 env:
   FLUTTER_VERSION: "3.50.1"
+  # Public cloud settings come from repository variables (Settings > Secrets
+  # and variables > Actions > Variables). Unset variables build a local-only
+  # app. tool/check_cloud_config.sh reports only whether each one is set.
+  SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+  SUPABASE_PUBLISHABLE_KEY: ${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+  GOOGLE_WEB_CLIENT_ID: ${{ vars.GOOGLE_WEB_CLIENT_ID }}
+  GOOGLE_IOS_CLIENT_ID: ${{ vars.GOOGLE_IOS_CLIENT_ID }}
+  STATEMENT_BASE_URL: ${{ vars.STATEMENT_BASE_URL }}
+  CLOUD_DEFINES: >-
+    --dart-define=SUPABASE_URL=${{ vars.SUPABASE_URL }}
+    --dart-define=SUPABASE_PUBLISHABLE_KEY=${{ vars.SUPABASE_PUBLISHABLE_KEY }}
+    --dart-define=GOOGLE_WEB_CLIENT_ID=${{ vars.GOOGLE_WEB_CLIENT_ID }}
+    --dart-define=GOOGLE_IOS_CLIENT_ID=${{ vars.GOOGLE_IOS_CLIENT_ID }}
+    --dart-define=STATEMENT_BASE_URL=${{ vars.STATEMENT_BASE_URL }}
 
 defaults:
   run:
@@ -44,6 +58,9 @@ jobs:
           flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
       - run: flutter --disable-analytics
+      - name: Cloud settings
+        working-directory: .
+        run: tool/check_cloud_config.sh
       - run: flutter pub get --enforce-lockfile
       - run: dart format --output=none --set-exit-if-changed lib test
       # Generated Drift code and the schema snapshot are committed. Fail if
@@ -98,7 +115,7 @@ jobs:
             echo "SIGNING=throwaway" >> "$GITHUB_ENV"
           fi
           status=0
-          flutter build apk --debug --build-number=${{ github.run_number }} || status=$?
+          flutter build apk --debug --build-number=${{ github.run_number }} $CLOUD_DEFINES || status=$?
           rm -f "$RUNNER_TEMP/remindam-test.p12"
           exit $status
       - name: Report APK size and signing certificate
@@ -108,7 +125,10 @@ jobs:
         run: |
           apk=build/app/outputs/flutter-apk/app-debug.apk
           tools=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
-          cert=$("${tools}apksigner" verify --print-certs "$apk" | grep 'certificate SHA-256 digest' | head -1 | awk '{print $NF}')
+          certs=$("${tools}apksigner" verify --print-certs "$apk")
+          cert=$(printf '%s\n' "$certs" | grep 'certificate SHA-256 digest' | head -1 | awk '{print $NF}')
+          # Google's Android OAuth client asks for the SHA-1 form.
+          cert_sha1=$(printf '%s\n' "$certs" | grep 'certificate SHA-1 digest' | head -1 | awk '{print $NF}')
           # Read the app ID, version and label from the built APK itself.
           badging=$("${tools}aapt2" dump badging "$apk")
           package=$(printf '%s\n' "$badging" | sed -n "s/^package: name='\([^']*\)'.*/\1/p")
@@ -121,6 +141,7 @@ jobs:
             echo "Label: $label"
             echo "Signing: $SIGNING"
             echo "Certificate SHA-256: $cert"
+            echo "Certificate SHA-1: $cert_sha1"
           } | tee -a "$GITHUB_STEP_SUMMARY"
           # Fail loudly if the APK would collide with a pilot install or was
           # signed by a different key than the one testers already have.
@@ -156,8 +177,13 @@ jobs:
       - run: flutter pub get --enforce-lockfile
       - name: Xcode in use
         run: xcodebuild -version | tee -a "$GITHUB_STEP_SUMMARY"
+      # Fails if GOOGLE_IOS_CLIENT_ID is set without its URL scheme in
+      # Info.plist, which Google sign-in on iOS needs.
+      - name: Cloud settings
+        working-directory: .
+        run: tool/check_cloud_config.sh
       # Proves the app and its plugins compile for the simulator.
-      - run: flutter build ios --simulator --debug --build-number=${{ github.run_number }}
+      - run: flutter build ios --simulator --debug --build-number=${{ github.run_number }} $CLOUD_DEFINES
       # Proves a device (arm64) release compile. Unsigned: it cannot be
       # installed on an iPhone. Installing needs Apple signing.
-      - run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }}
+      - run: flutter build ios --release --no-codesign --build-number=${{ github.run_number }} $CLOUD_DEFINES

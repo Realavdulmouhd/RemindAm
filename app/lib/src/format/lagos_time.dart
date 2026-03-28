@@ -55,3 +55,9 @@ String formatLagosLongDate(DateTime t) {
   final l = toLagos(t);
   return '${l.day} ${_longMonths[l.month - 1]} ${l.year}';
 }
+
+/// "14:05" in Lagos.
+String formatLagosTime(DateTime t) {
+  final l = toLagos(t);
+  return '${_two(l.hour)}:${_two(l.minute)}';
+}
