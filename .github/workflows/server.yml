@@ -33,9 +33,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # Uses the PostgreSQL 16 that ships on the runner image, with a local
-      # stand-in for Supabase's auth schema. Not a test of the hosted project.
-      - run: ls /usr/lib/postgresql/
+      # Uses the newest PostgreSQL on the runner image (15 or later), with a
+      # local stand-in for Supabase's auth schema. Not a test of the hosted
+      # project. The script prints the version it used.
       - run: tool/test_database.sh
 
   web:

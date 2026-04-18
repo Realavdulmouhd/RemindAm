@@ -26,7 +26,7 @@ The phone's book is the source of each record. The server must store copies per 
 
 ## Evidence
 
-`tool/test_database.sh` runs the migrations and `supabase/tests/10_authorization_test.sql` on a throwaway PostgreSQL 16 with a local stand-in for Supabase's `auth` schema and roles. Checked on 2026-12-01: two owners cannot read or write each other's rows through IDs, direct table writes are refused, anonymous callers can only call `get_statement`, retries do not double entries, reused IDs are refused, invalid entries and reversals are refused, a correction applies whole or not at all, entries cannot be edited or deleted, older versions do not win, paged pulls deliver every row once and resume from a cursor, and every `SECURITY DEFINER` function has a fixed `search_path`. Not yet run on the hosted Supabase project.
+`tool/test_database.sh` runs the migrations and `supabase/tests/10_authorization_test.sql` on a throwaway local PostgreSQL (15 or later; checked on 16, 17 and 18) with a local stand-in for Supabase's `auth` schema and roles. Checked on 2026-12-01: two owners cannot read or write each other's rows through IDs, direct table writes are refused, anonymous callers can only call `get_statement`, retries do not double entries, reused IDs are refused, invalid entries and reversals are refused, a correction applies whole or not at all, entries cannot be edited or deleted, older versions do not win, paged pulls deliver every row once and resume from a cursor, and every `SECURITY DEFINER` function has a fixed `search_path`. Not yet run on the hosted Supabase project.
 
 ## Revisit when
 

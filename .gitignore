@@ -12,3 +12,7 @@ key.properties
 exports/
 backups/
 .DS_Store
+
+# Python bytecode caches from the brand scripts.
+__pycache__/
+*.pyc

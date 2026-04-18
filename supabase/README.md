@@ -10,7 +10,7 @@ Never paste `tests/00_local_supabase_shim.sql` into a Supabase project. It is a 
 
 ## Testing locally
 
-`tool/test_database.sh` starts a throwaway PostgreSQL 16, loads the local stand-in, applies the migrations and runs `tests/*_test.sql`. It needs PostgreSQL 16 installed and does not touch any Supabase project. CI runs the same script.
+`tool/test_database.sh` starts a throwaway PostgreSQL cluster, loads the local stand-in, applies the migrations and runs `tests/*_test.sql`. It uses the newest PostgreSQL under `/usr/lib/postgresql` (or `PG_BIN`), needs version 15 or later, and does not touch any Supabase project. CI runs the same script.
 
 ## Keys
 
