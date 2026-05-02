@@ -168,7 +168,7 @@ rollback;
 -- ------------------------------------------------- versions and pulls
 begin;
 do $$
-declare r jsonb; first jsonb; pages int; n_entries int; n_customers int;
+declare r jsonb; first jsonb; pages int; n_entries int; n_customers int; best_version int := 0; best_name text; c jsonb;
 begin
   perform pg_temp.as_user('11111111-1111-4111-8111-111111111111');
   -- an older customer copy (for example from an old export) does not win
@@ -189,11 +189,20 @@ begin
     r := public.pull_changes('aaaaaaaa-0000-4000-8000-000000000001', (r->>'cursor')::bigint, 1);
     n_entries := n_entries + jsonb_array_length(r->'entries');
     n_customers := n_customers + jsonb_array_length(r->'customers');
+    for c in select * from jsonb_array_elements(r->'customers') loop
+      if (c->>'version')::int > best_version then best_version := (c->>'version')::int; best_name := c->>'name'; end if;
+    end loop;
     pages := pages + 1;
     assert pages < 10, 'pull terminates';
   end loop;
   assert n_entries = 2, 'every entry arrives exactly once across pages';
-  assert n_customers = 1, 'the edited customer arrives exactly once';
+  -- A customer can come with each page whose entries refer to it (see
+  -- 20261205000100); the phone keeps the highest version.
+  for c in select * from jsonb_array_elements(first->'customers') loop
+    if (c->>'version')::int > best_version then best_version := (c->>'version')::int; best_name := c->>'name'; end if;
+  end loop;
+  assert n_customers >= 1, 'the edited customer arrives';
+  assert best_version = 2 and best_name = 'New name', 'the latest customer version is among the pulled rows';
   -- an interrupted pull resumes from the last saved cursor without loss
   r := public.pull_changes('aaaaaaaa-0000-4000-8000-000000000001', (first->>'cursor')::bigint, 1000);
   assert jsonb_array_length(r->'entries') = 1, 'resuming after page one gets the rest';

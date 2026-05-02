@@ -4,6 +4,9 @@
 # (supabase/tests/00_local_supabase_shim.sql). It does not test the hosted
 # Supabase project, PostgREST or Supabase Auth.
 set -euo pipefail
+# --explain also prints the plans used inside get_statement.
+explain=0
+[ "${1:-}" = "--explain" ] && explain=1
 here="$(cd "$(dirname "$0")/.." && pwd)"
 # Uses PG_BIN if set, otherwise the newest PostgreSQL installed under
 # /usr/lib/postgresql (Debian and Ubuntu layout, including GitHub's runners).
@@ -38,3 +41,4 @@ psql() { "${run_as[@]}" "$bin/psql" -h "$work" -p "$port" -U postgres -d postgre
 psql -f "$here/supabase/tests/00_local_supabase_shim.sql"
 for m in "$here"/supabase/migrations/*.sql; do psql -f "$m"; done
 for t in "$here"/supabase/tests/[1-9]*_test.sql; do psql -f "$t"; done
+if [ "$explain" = 1 ]; then psql -f "$here/supabase/explain/statement_plan.sql"; fi
