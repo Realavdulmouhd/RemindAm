@@ -7,6 +7,7 @@ import 'backup/backup_platform.dart';
 import 'cloud/account.dart';
 import 'cloud/cloud_config.dart';
 import 'statements/statement_links.dart';
+import 'sync/cloud_recovery.dart';
 import 'sync/supabase_sync_server.dart';
 import 'sync/sync_controller.dart';
 import 'sync/sync_server.dart';
@@ -52,6 +53,30 @@ class BookController extends Notifier<LedgerDb> {
     } finally {
       state = store.open();
     }
+  }
+
+  /// Replaces an empty book with the signed-in owner's cloud book. The
+  /// whole book is pulled into a staging file first; only a complete pull
+  /// is swapped in.
+  Future<RecoveredBook> restoreFromCloud({
+    required SyncServer server,
+    required String accountId,
+    DateTime Function() clock = DateTime.now,
+  }) async {
+    final store = _store;
+    if (await (state.select(state.shops)..limit(1)).getSingleOrNull() != null) {
+      throw StateError('Cloud recovery is only offered for an empty book');
+    }
+    final recovered = await store.stageWith(
+      (db) => pullCloudBook(db, server, accountId, clock: clock),
+    );
+    await state.close();
+    try {
+      await store.swapInStaged(clock(), label: 'pre-recovery');
+    } finally {
+      state = store.open();
+    }
+    return recovered;
   }
 
   Future<bool> canUndoRestore() async =>

@@ -27,13 +27,19 @@ class BookStore {
 
   /// Step 1: writes [book] into a staging file and verifies it. The current
   /// book is untouched; a failure here leaves no trace.
-  Future<void> stage(BookFile book) async {
+  Future<void> stage(BookFile book) => stageWith((db) => writeBook(db, book));
+
+  /// Step 1 for any source: [build] fills an empty staging database and
+  /// throws if the result is not complete. The current book is untouched;
+  /// a failure here leaves no trace.
+  Future<T> stageWith<T>(Future<T> Function(LedgerDb db) build) async {
     await _deleteIfExists(_staging);
     final db = openFile(_staging);
     var staged = false;
     try {
-      await writeBook(db, book);
+      final result = await build(db);
       staged = true;
+      return result;
     } finally {
       await db.close();
       if (!staged) await _deleteIfExists(_staging);
@@ -41,13 +47,18 @@ class BookStore {
   }
 
   /// Step 2: the caller has closed the current database. Moves it to
-  /// `backups/pre-restore-<time>.sqlite` and puts the staged book in its
-  /// place. Returns the backup file.
-  Future<File> swapInStaged(DateTime now) async {
+  /// `backups/<label>-<time>.sqlite` and puts the staged book in its place.
+  /// Returns the backup file. Only `pre-restore` copies are offered for
+  /// undo; a cloud recovery replaces an empty book and keeps its file as
+  /// `pre-recovery` without offering it.
+  Future<File> swapInStaged(
+    DateTime now, {
+    String label = 'pre-restore',
+  }) async {
     if (!await _staging.exists()) throw StateError('Nothing staged');
     await backups.create(recursive: true);
     final backup = File(
-      '${backups.path}/pre-restore-${now.toUtc().millisecondsSinceEpoch}.sqlite',
+      '${backups.path}/$label-${now.toUtc().millisecondsSinceEpoch}.sqlite',
     );
     if (await mainFile.exists()) await mainFile.rename(backup.path);
     try {

@@ -1,4 +1,3 @@
-import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
 
@@ -19,34 +18,9 @@ import 'package:remindam/src/statements/statement_links.dart';
 import 'package:remindam/src/sync/sync_controller.dart';
 import 'package:remindam/src/sync/sync_server.dart';
 
+import '../support/fake_account_service.dart';
 import '../support/fake_sync_server.dart';
 import '../support/harness.dart';
-
-class FakeAccountService implements AccountService {
-  FakeAccountService(this.current);
-  @override
-  AccountState current;
-  final _changes = StreamController<AccountState>.broadcast();
-  int signIns = 0;
-  int signOuts = 0;
-
-  @override
-  Stream<AccountState> get changes => _changes.stream;
-
-  @override
-  Future<void> signInWithGoogle() async {
-    signIns++;
-    current = const SignedIn(userId: 'owner-a', email: 'owner@example.test');
-    _changes.add(current);
-  }
-
-  @override
-  Future<void> signOut() async {
-    signOuts++;
-    current = const SignedOut();
-    _changes.add(current);
-  }
-}
 
 void main() {
   group('statement tokens', () {

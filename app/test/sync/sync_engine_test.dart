@@ -160,7 +160,7 @@ void main() {
         };
         server.seqOf[id] = 1000 + i;
       }
-      final pager = _SmallPages(server, 2);
+      final pager = SmallPagesServer(server, 2);
       final paged = SyncEngine(db, pager);
       server.failPullAfterPages = 2;
       await expectLater(paged.run(ownerA), throwsA(isA<SyncOffline>()));
@@ -260,30 +260,4 @@ void main() {
       ['d'],
     ]);
   });
-}
-
-/// Wraps the fake server and forces small pull pages.
-class _SmallPages implements SyncServer {
-  _SmallPages(this.inner, this.limit);
-  final FakeSyncServer inner;
-  final int limit;
-
-  @override
-  Future<PullPage> pullChanges(String shopId, int after, {int limit = 500}) =>
-      inner.pullChanges(shopId, after, limit: this.limit);
-  @override
-  Future<bool> pushShop(Map<String, Object?> shop) => inner.pushShop(shop);
-  @override
-  Future<bool> pushCustomer(Map<String, Object?> c) => inner.pushCustomer(c);
-  @override
-  Future<void> pushEntries(String shopId, List<Map<String, Object?>> e) =>
-      inner.pushEntries(shopId, e);
-  @override
-  Future<void> createStatementLink(
-    String c,
-    List<int> h, {
-    required bool shareNotes,
-  }) => inner.createStatementLink(c, h, shareNotes: shareNotes);
-  @override
-  Future<void> revokeStatementLinks(String c) => inner.revokeStatementLinks(c);
 }

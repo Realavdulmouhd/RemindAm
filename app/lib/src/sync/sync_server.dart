@@ -10,6 +10,10 @@ abstract interface class SyncServer {
   /// holds are skipped.
   Future<void> pushEntries(String shopId, List<Map<String, Object?>> entries);
   Future<PullPage> pullChanges(String shopId, int after, {int limit = 500});
+
+  /// The signed-in owner's shop (snake_case fields, as pulled), or null
+  /// when the account has no book in the cloud yet.
+  Future<Map<String, Object?>?> myShop();
   Future<void> createStatementLink(
     String customerId,
     List<int> tokenSha256, {
@@ -67,6 +71,12 @@ class SyncAccountHasOtherBook extends SyncFailure {
     : super(
         'This account already has a different book in the cloud. Records on this phone were not changed.',
       );
+}
+
+/// The signed-in account has no book in the cloud to restore.
+class SyncNoCloudBook extends SyncFailure {
+  const SyncNoCloudBook()
+    : super('No book was found in the cloud for this Google account.');
 }
 
 /// The server refused a record. Needs attention; nothing is retried blindly.

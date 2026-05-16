@@ -138,6 +138,19 @@ class FakeSyncServer implements SyncServer {
           ].where((r) => seqOf[r.$2['id']]! > after).toList()
           ..sort((a, b) => seqOf[a.$2['id']]!.compareTo(seqOf[b.$2['id']]!));
     final page = rows.take(limit).toList();
+    // Like the SQL function: a page also carries the customers its entries
+    // refer to, even when those customers changed later.
+    final inPage = {
+      for (final r in page)
+        if (r.$1 == 'c') r.$2['id'],
+    };
+    final referenced = [
+      for (final id in {
+        for (final r in page)
+          if (r.$1 == 'e') r.$2['customer_id'],
+      })
+        if (!inPage.contains(id)) customers[id]!,
+    ];
     final cursor = page.isEmpty
         ? (seqOf[shopId]! > after ? seqOf[shopId]! : after)
         : seqOf[page.last.$2['id']]!;
@@ -147,6 +160,7 @@ class FakeSyncServer implements SyncServer {
       customers: [
         for (final r in page)
           if (r.$1 == 'c') r.$2,
+        ...referenced,
       ],
       entries: [
         for (final r in page)
@@ -156,6 +170,15 @@ class FakeSyncServer implements SyncServer {
       hasMore: rows.length > page.length,
     );
   }
+
+  @override
+  Future<Map<String, Object?>?> myShop() async => _maybeFail('myShop', () {
+    if (accountId == null) throw const SyncSignedOut();
+    for (final MapEntry(:key, :value) in shopOwner.entries) {
+      if (value == accountId) return shops[key];
+    }
+    return null;
+  });
 
   @override
   Future<void> createStatementLink(
@@ -177,4 +200,32 @@ class FakeSyncServer implements SyncServer {
       key.replaceAllMapped(RegExp('[A-Z]'), (x) => '_${x[0]!.toLowerCase()}'):
           value,
   };
+}
+
+/// Wraps the fake server and forces small pull pages.
+class SmallPagesServer implements SyncServer {
+  SmallPagesServer(this.inner, this.limit);
+  final FakeSyncServer inner;
+  final int limit;
+
+  @override
+  Future<PullPage> pullChanges(String shopId, int after, {int limit = 500}) =>
+      inner.pullChanges(shopId, after, limit: this.limit);
+  @override
+  Future<bool> pushShop(Map<String, Object?> shop) => inner.pushShop(shop);
+  @override
+  Future<bool> pushCustomer(Map<String, Object?> c) => inner.pushCustomer(c);
+  @override
+  Future<void> pushEntries(String shopId, List<Map<String, Object?>> e) =>
+      inner.pushEntries(shopId, e);
+  @override
+  Future<Map<String, Object?>?> myShop() => inner.myShop();
+  @override
+  Future<void> createStatementLink(
+    String c,
+    List<int> h, {
+    required bool shareNotes,
+  }) => inner.createStatementLink(c, h, shareNotes: shareNotes);
+  @override
+  Future<void> revokeStatementLinks(String c) => inner.revokeStatementLinks(c);
 }

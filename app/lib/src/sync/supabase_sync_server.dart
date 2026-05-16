@@ -90,6 +90,12 @@ class SupabaseSyncServer implements SyncServer {
       });
 
   @override
+  Future<Map<String, Object?>?> myShop() => _call(() async {
+    final r = await _client.rpc<Map<String, dynamic>?>('my_shop');
+    return r == null ? null : Map<String, Object?>.from(r);
+  });
+
+  @override
   Future<void> createStatementLink(
     String customerId,
     List<int> tokenSha256, {
