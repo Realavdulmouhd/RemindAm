@@ -2,7 +2,7 @@
 
 **Host:** Cloudflare Pages, project `remindam`, under the maintainer's Cloudflare account.
 **Address:** https://remindam.pages.dev (free `pages.dev` subdomain).
-**Source:** `Realavdulmouhd/RemindAm`, production branch `main`, build command `exit 0`, output directory `web/public`. Automatic deployments are on, so every push to `main` deploys.
+**Source:** `Realavdulmouhd/RemindAm`, production branch `main`, build command `exit 0` (to change to `node web/build-config.mjs`, see `docs/cloud-setup.md` section 4), output directory `web/public`. Automatic deployments are on, so every push to `main` deploys.
 
 The statement service is a **stub**. `/s/` serves a static page that reads nothing from the link. Customer statements are not built.
 

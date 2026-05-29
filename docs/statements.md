@@ -22,7 +22,7 @@ A statement link lets a customer see their balance and history without the app o
 
 ## Status
 
-Server function, database tests and the web page are built. The page shows "Customer statements are not connected yet" until `web/public/config.js` holds the Supabase project URL and publishable key. The app creates links once the book has synced.
+Server function, database tests and the web page are built. The page shows "Customer statements are not connected yet" until the Pages build writes the Supabase project URL and publishable key into `config.js` (`docs/cloud-setup.md` section 4). The app creates links once the book has synced.
 
 ## Evidence
 

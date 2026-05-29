@@ -93,17 +93,19 @@ Keep the M1 **RemindAm** app installed. It holds the Testing book and cannot be 
 7. When the next CI build arrives, install it over RemindAm Test. It must install as an update, and the data from step 3 must still be there.
 8. Report: phone model, Android version, pass or fail per step, and anything that looked wrong.
 
-## Batch 2026-12-01 (unpublished package)
+## Batch 2026-12-02 (published as `d7f1ce0`)
+
+"Build" means the CI build passed on `d7f1ce0` ([run 47532660439](https://github.com/Realavdulmouhd/RemindAm/actions/runs/47532660439)): Android test APK `Signing: stable`, certificate `ee07bdc8…5c5d`, package `io.github.realavdulmouhd.remindam.test`, version 1.0.0 (4); iOS simulator and unsigned device compile. A build is not a device test.
 
 | Item | Android Impl | Android Build | Android Device | iOS Impl | iOS Build | iOS Sim | iOS Device |
 |---|---|---|---|---|---|---|---|
-| Tally close icons (adaptive, themed, iOS set) | yes | | | yes | | | |
-| Onboarding with brand mark and restore option | yes | | | yes | | | |
-| Export book file and CSV via share sheet | yes | | | yes | | | |
-| Restore with review, confirmation, undo | yes | | | yes | | | |
-| WhatsApp reminder (wa.me) | yes | | | yes | | | |
-| Google sign-in and sync (needs cloud setup) | yes | | | blocked: iOS client ID and URL scheme | | | |
-| Statement link create, share, turn off | yes | | | yes | | | |
+| Tally close icons (adaptive, themed, iOS set) | yes | pass | | yes | pass | | |
+| Onboarding with brand mark and restore option | yes | pass | | yes | pass | | |
+| Export book file and CSV via share sheet | yes | pass | | yes | pass | | |
+| Restore with review, confirmation, undo | yes | pass | | yes | pass | | |
+| WhatsApp reminder (wa.me) | yes | pass | | yes | pass | | |
+| Google sign-in and sync (needs cloud setup) | yes | pass | | blocked: iOS client ID and URL scheme | pass | | |
+| Statement link create, share, turn off | yes | pass | | yes | pass | | |
 
 Shared Dart tests cover the logic for both platforms; they are not device evidence.
 
@@ -116,3 +118,25 @@ Shared Dart tests cover the logic for both platforms; they are not device eviden
 5. Settings → Undo last restore. The entry is back.
 6. Give a customer your own WhatsApp number, open them, Remind on WhatsApp → Open WhatsApp. WhatsApp opens with the message; do not send it to anyone else.
 7. Report pass or fail per step, with the phone model and Android version.
+
+## Batch 2026-12-05 (unpublished package)
+
+| Item | Android Impl | Android Build | Android Device | iOS Impl | iOS Build | iOS Sim | iOS Device |
+|---|---|---|---|---|---|---|---|
+| Restore a synced book on a new phone from onboarding | yes | | | yes, but iOS sign-in is off until its client ID and URL scheme exist | | | |
+| Google sign-in nonce | yes | | | yes | | | |
+
+Shared Dart tests cover both platforms' logic; they are not device evidence. The nonce reaches Google through the `google_sign_in` Android and iOS plugins, which no test here exercises.
+
+## Recovery device checklist (about 15 minutes, needs cloud setup)
+
+Use test data only. This needs two Android phones, or one phone and a second Google account that can be added to the OAuth testers.
+
+1. On phone A, in RemindAm Test, sign in with Google (Settings) and wait for "Synced". Note the number of customers, the Home total and two customers' balances.
+2. On phone B, install the same RemindAm Test APK. On the welcome screen tap **Sign in to restore my book** and pick the same Google account.
+3. Expect "Restored <shop>: N customers and M entries." N, M, the Home total and both balances must match phone A.
+4. On phone B, add a ₦100 payment. On phone A, tap Settings → Sync now. The payment appears on phone A.
+5. On a phone with no book, sign in with a Google account that never synced. Expect "No book was found in the cloud for this Google account", and the welcome screen stays.
+6. Report pass or fail per step, with the phone models and Android versions.
+
+If only one phone is available: steps 2 and 3 need a phone with no RemindAm Test book. Do not uninstall RemindAm Test to get one; ask for another way first.

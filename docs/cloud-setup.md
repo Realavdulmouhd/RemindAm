@@ -9,7 +9,7 @@ These steps were written from the code. The Supabase and Google dashboards chang
 ## 1. Supabase project
 
 1. supabase.com → New project, Free plan. Pick the region closest to Nigeria that the dashboard offers. Free projects pause after a week without use, and the free plan has no automatic backups.
-2. SQL Editor → New query → paste all of `supabase/migrations/20261201000100_core.sql` → Run. Expect success with no rows.
+2. SQL Editor → New query → paste all of `supabase/migrations/20261201000100_core.sql` → Run. Expect success with no rows. Then do the same with `20261205000100_recovery_and_statements.sql`. Run each migration once, in date order. A project that already ran the core migration needs only the second file.
 3. Project Settings → API: note the **Project URL** and the **publishable key** (called "anon" in older dashboards). Both are public. Never use the service-role or secret key anywhere in this project.
 
 ## 2. Google sign-in, Android
@@ -39,7 +39,16 @@ The next CI run builds the test APK with these settings. The account section in 
 
 ## 4. Statement page
 
-`web/public/config.js` needs the same Project URL and publishable key. Edit it on GitHub, or ask for a patch. After Cloudflare deploys, opening `https://remindam.pages.dev/s/` should show "This statement link is not complete".
+The statement page reads the Project URL and publishable key from `config.js`. Cloudflare writes that file during each build from two Pages environment variables, so no commit is needed.
+
+1. Cloudflare dashboard → Workers & Pages → `remindam` → Settings → Build: set **Build command** to `node web/build-config.mjs`. Leave the output directory as `web/public`.
+2. Settings → Variables and Secrets, for **Production**: add `SUPABASE_URL` (Project URL) and `SUPABASE_PUBLISHABLE_KEY` (publishable key) as plain text. Add them to **Preview** too only if preview deployments should reach the same project.
+3. Deployments → retry the latest production deployment, or push to `main`.
+4. The build log should say "config.js written with the Supabase project URL and publishable key." Opening `https://remindam.pages.dev/s/` should then show "This statement link is not complete".
+
+The build fails, and the live site keeps its last deployment, if only one variable is set, the URL is not `https://<project>.supabase.co`, or the key is a secret or service-role key. The error names the problem without printing the key. With neither variable set, the build keeps the committed `config.js`, which has empty values, and the page says statements are not connected. Rotate any secret key that was ever pasted into a variable.
+
+Not yet checked on Cloudflare: the build image's Node version and the exact dashboard labels. The script needs Node 18 or later and was tested on Node 22.
 
 ## 5. iOS, later
 
@@ -49,8 +58,8 @@ The app turns sign-in off on iOS until all of this is done.
 2. Add that ID to the Supabase Google provider's client IDs alongside the Web one.
 3. Info.plist needs a `CFBundleURLTypes` entry whose scheme is the reversed client ID (`com.googleusercontent.apps.<id prefix>`). The app passes the iOS client ID to `GoogleSignIn.initialize`, so `GIDClientID` is not needed. This is a repository change; ask for it as a patch once you have the ID.
 4. Then set `GOOGLE_IOS_CLIENT_ID`. CI fails if the variable is set before the URL scheme is in Info.plist.
-5. Not yet checked: whether Supabase accepts the iOS ID token without a nonce. Some setups need Supabase's "skip nonce check" option for iOS. Test the first iOS sign-in on a phone before relying on it.
+5. The app sends a nonce on both platforms (ADR-0007), so Supabase's "skip nonce check" option should stay off. Unit tests check that Google receives the SHA-256 of a random nonce and Supabase receives the raw value. No real sign-in has been tried on either platform yet; test the first Android and the first iOS sign-in on a phone before relying on them.
 
 ## What to send back
 
-Only "Supabase migration ran", "Google provider enabled", and the Project URL, so the `config.js` patch can be prepared. Nothing secret.
+Only "Supabase migrations ran", "Google provider enabled" and "Pages variables set". Nothing secret.

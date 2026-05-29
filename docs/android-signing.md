@@ -6,7 +6,7 @@ Four kinds of keys exist in this project. They are unrelated:
 |---|---|---|
 | Git SSH signing key | Signs the maintainer's commits | Maintainer's laptop only |
 | Android **test** key | Signs CI test APKs (`RemindAm Test`) so each one updates the last | Maintainer's PC (with backups) and two GitHub Actions secrets |
-| Android pilot/app-signing key | Signs pilot and release APKs | Not created yet. Created before the first pilot build |
+| Android upload key and app-signing key | Sign pilot and release builds | Not created yet. ADR-0009 proposes an upload key on the maintainer's PC and a Google-held app-signing key (Play App Signing) |
 | Apple certificates and profiles | Sign iOS builds | Not set up. Needs a Mac or a paid Apple account |
 
 ## Why test builds need a stable key
@@ -20,7 +20,7 @@ The installed M1 app (`io.github.realavdulmouhd.remindam`, version 1.0.0 (2)) wa
 - Test builds now use the app ID `io.github.realavdulmouhd.remindam.test` and show as **RemindAm Test**. They install **next to** the M1 app instead of trying to replace it. Nothing has to be uninstalled, and the M1 app keeps its book.
 - CI signs test builds with one stable test key taken from repository secrets. The run summary prints the certificate's SHA-256, so the key can be confirmed identical across runs.
 - Without the secrets (for example, a pull request from a fork), CI uses a throwaway key and names the artifact `remindam-test-apk-throwaway-<run>`. Such an APK cannot update a stable install.
-- Pilot and release builds keep the plain app ID and will use a separate pilot key, made before the first pilot.
+- Pilot and release builds will use their own ID and keys, never the test key. ADR-0009 proposes `io.github.realavdulmouhd.remindam.app` with Play App Signing.
 
 ## Current test key
 

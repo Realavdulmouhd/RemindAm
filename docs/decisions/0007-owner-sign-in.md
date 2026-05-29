@@ -10,6 +10,7 @@ Cloud copies and statement links need an owner identity, and the owner must be a
 
 - Sign in with Google using the native ID-token flow (`google_sign_in` 7, then `signInWithIdToken` in Supabase). Google handles passwords, two-step checks and account recovery. RemindAm never sees a password.
 - Sign-in is optional. The book works without it, and existing books keep working offline.
+- Every sign-in carries a nonce (added 2026-12-05). The app makes 32 random bytes once per run, passes their SHA-256 hex to `GoogleSignIn.initialize(nonce:)` and the raw value to `signInWithIdToken(nonce:)`. Google puts the hash in the ID token; Supabase hashes the raw value and refuses a mismatch. An ID token copied from elsewhere is then useless without the raw value. One nonce per run, because `initialize` may be called only once; a failed `initialize` is retried with a new one. Supabase's "skip nonce check" stays off.
 - Sessions are stored with `flutter_secure_storage` (Android Keystore, iOS Keychain), not SharedPreferences.
 - The first account that syncs a book is written to `shops.owner_id`. A book linked to one account never syncs under another; the app explains this instead of mixing books.
 - Signing out ends the cloud session only. The book and its unsynced changes stay on the phone and upload after signing in again with the same account.

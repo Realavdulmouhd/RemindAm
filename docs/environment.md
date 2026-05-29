@@ -58,7 +58,7 @@ These four kinds of keys are unrelated: Git SSH signing key, Android app-signing
 
 ## Website
 
-`web/public/` is plain static files with no build step. Cloudflare Pages serves it from a Git connection.
+`web/public/` is plain static files. Cloudflare Pages serves it from a Git connection. The only build step, `node web/build-config.mjs`, writes `config.js` from Pages environment variables.
 
 Cloudflare documents the Free plan with up to 500 builds a month, one build at a time, and 20,000 files per site. Commercial terms for `pages.dev` are not confirmed yet; check them before the pilot. On 2026-11-30, `remindam.pages.dev` had no DNS record. That suggests the name is free but does not prove it; Cloudflare decides when the project is created.
 
